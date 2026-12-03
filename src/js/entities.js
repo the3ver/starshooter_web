@@ -181,6 +181,7 @@ export function getEnemyColor(pattern = 'normal') {
   if (pattern === 'crossfire') return '#1abc9c';
   if (pattern === 'swoop') return '#2ecc71';
   if (pattern === 'hacker') return '#39ff14';
+  if (pattern === 'reflector') return '#7fdbff';
   if (pattern === 'chain') return '#d9822b';
   if (pattern === 'spikeChain') return '#7d8f5a';
   if (pattern === 'ballChain') return '#9b6ad0';
@@ -247,6 +248,49 @@ export function createEnemy(sX, sY, forcePattern = null, forceVx = 0, forceShiel
         hackTimer: 0,
         hackShots: 0,
         hackLanded: false,
+      },
+      'enemy',
+    ),
+  );
+}
+
+// Prisma (pattern 'reflector'): mirror shield in front (rot 0 = shield points down, clockwise),
+// behavior and shield geometry in opponents.js (updateReflector, reflectorShieldCovers)
+export const REFLECTOR_SIZE = 36;
+export const REFLECTOR_HP = 40;
+
+export function createReflector(sX) {
+  const hp = Math.round(REFLECTOR_HP * (isCoopMode() ? 1.25 : 1.0));
+  arrays.enemies.push(
+    Display.create(
+      {
+        id: newId('f'),
+        x: sX,
+        y: -REFLECTOR_SIZE,
+        size: REFLECTOR_SIZE,
+        hp,
+        maxHp: hp,
+        shieldHp: 0,
+        maxShieldHp: 0,
+        hasShield: false,
+        color: getEnemyColor('reflector'),
+        vy: 1.5,
+        vx: 0,
+        basisX: sX,
+        time: 0,
+        isEnemy: true,
+        isIndestructible: false,
+        carriesPowerup: Math.random() < 0.5,
+        pattern: 'reflector',
+        phase: 'approach',
+        stopY: 120 + Math.random() * 80,
+        rot: 0,
+        open: false,
+        reflectFlash: 0,
+        holdTimer: 0,
+        fireTimer: 0,
+        openTimer: 0,
+        beamReflectTimer: 0,
       },
       'enemy',
     ),

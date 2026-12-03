@@ -14,6 +14,12 @@ export function manageEnemySpawns() {
     Entities.createEnemy(30 + Math.random() * (config.playfieldWidth - 90), -30, 'hacker', 0);
     return;
   }
+  // Prisma (reflector): from level 3 on, at most one at a time
+  const reflectorActive = arrays.enemies.some(f => f.pattern === 'reflector');
+  if (state.level >= REFLECTOR_LEVEL && !reflectorActive && Math.random() < REFLECTOR_CHANCE) {
+    Entities.createReflector(30 + Math.random() * (config.playfieldWidth - 60 - Entities.REFLECTOR_SIZE));
+    return;
+  }
 
   let pV = state.level >= 2 ? Math.min(0.25, 0.05 + (state.level - 2) * 0.05) : 0;
   let pCross = state.level >= 1 ? Math.min(0.2, 0.05 + (state.level - 1) * 0.05) : 0;
@@ -109,6 +115,91 @@ function updateHacker(f) {
   }
 }
 
+const REFLECTOR_LEVEL = 3;
+const REFLECTOR_CHANCE = 0.08;
+export const REFLECTOR_HOLD_TIME = 900; // 15 s, then it leaves
+export const REFLECTOR_FIRE_INTERVAL = 150; // 2.5 s between fans
+export const REFLECTOR_OPEN_TIME = 30; // shield open (vulnerable from everywhere) after each fan
+export const REFLECTOR_FLASH = 10; // steps of the reflection flash (display)
+const REFLECTOR_TURN_RATE = 0.8; // degrees per step towards the nearest player
+const REFLECTOR_SHIELD_HALF_ANGLE = 50; // shield arc: +-50 degrees around the facing direction
+const REFLECTOR_FAN_ANGLE = 15; // degrees between the three shots of a fan
+const REFLECTOR_DRIFT = 40; // px sideways around basisX
+const SHIELD_COS = Math.cos((REFLECTOR_SHIELD_HALF_ANGLE * Math.PI) / 180);
+
+// Unit vector the shield of f points to: rot 0 = down, clockwise in screen coordinates
+function shieldNormal(f) {
+  const rad = ((f.rot || 0) * Math.PI) / 180;
+  return { x: -Math.sin(rad), y: Math.cos(rad) };
+}
+
+// Does the closed shield of the Prisma f catch a shot coming from direction (dirX, dirY)?
+// dir points from the ship towards the origin of the shot (reversed flight direction):
+// (0, 1) = a laser flying straight up from below. Open (after a fan) it catches nothing.
+export function reflectorShieldCovers(f, dirX, dirY) {
+  if (f.pattern !== 'reflector' || f.open) return false;
+  const len = Math.hypot(dirX, dirY);
+  if (len === 0) return false;
+  const n = shieldNormal(f);
+  return (n.x * dirX + n.y * dirY) / len >= SHIELD_COS - 1e-9;
+}
+
+// Rotation (degrees) that turns the shield towards the point (x, y)
+function rotTowards(f, x, y) {
+  const dx = x - (f.x + f.size / 2);
+  const dy = y - (f.y + f.size / 2);
+  return (Math.atan2(-dx, dy) * 180) / Math.PI;
+}
+
+function turnTowards(f, x, y) {
+  let diff = rotTowards(f, x, y) - f.rot;
+  diff = ((((diff + 180) % 360) + 360) % 360) - 180; // shortest way, -180..180
+  f.rot += Math.max(-REFLECTOR_TURN_RATE, Math.min(REFLECTOR_TURN_RATE, diff));
+}
+
+// Fan of three aimed shots around the shield direction; then the shield opens
+function fireFan(f) {
+  const cx = f.x + f.size / 2;
+  const cy = f.y + f.size / 2;
+  const n = shieldNormal(f);
+  const sx = cx + (n.x * f.size) / 2;
+  const sy = cy + (n.y * f.size) / 2;
+  for (const offset of [-REFLECTOR_FAN_ANGLE, 0, REFLECTOR_FAN_ANGLE]) {
+    const rad = (offset * Math.PI) / 180;
+    const dx = n.x * Math.cos(rad) - n.y * Math.sin(rad);
+    const dy = n.x * Math.sin(rad) + n.y * Math.cos(rad);
+    Entities.createEnemyLaser(sx - 2, sy, sx + dx * 100, sy + dy * 100);
+  }
+  f.open = true;
+  f.openTimer = REFLECTOR_OPEN_TIME;
+}
+
+function updateReflector(f) {
+  if (f.reflectFlash > 0) f.reflectFlash--;
+  if (f.openTimer > 0 && --f.openTimer === 0) f.open = false;
+  const target = nextPlayerMiddle(f);
+  turnTowards(f, target.x, target.y);
+  if (f.phase === 'approach') {
+    f.y += f.vy;
+    if (f.y >= f.stopY) {
+      f.y = f.stopY;
+      f.phase = 'hold';
+      f.holdTimer = REFLECTOR_HOLD_TIME;
+      f.fireTimer = REFLECTOR_FIRE_INTERVAL;
+    }
+  } else if (f.phase === 'hold') {
+    f.time += 0.02;
+    f.x = Math.max(0, Math.min(config.playfieldWidth - f.size, f.basisX + Math.sin(f.time) * REFLECTOR_DRIFT));
+    if (--f.fireTimer <= 0) {
+      fireFan(f);
+      f.fireTimer = REFLECTOR_FIRE_INTERVAL;
+    }
+    if (--f.holdTimer <= 0) f.phase = 'escape';
+  } else if (f.phase === 'escape') {
+    f.y -= 3;
+  }
+}
+
 export function updateAsteroids() {
   for (let i = arrays.asteroids.length - 1; i >= 0; i--) {
     let ast = arrays.asteroids[i];
@@ -156,7 +247,7 @@ export function tickStun(z) {
 }
 
 // Patterns with their own attack logic: no generic enemy laser
-const OWN_FIRE_PATTERNS = new Set(['hacker']);
+const OWN_FIRE_PATTERNS = new Set(['hacker', 'reflector']);
 
 export function updateEnemies() {
   for (let i = arrays.enemies.length - 1; i >= 0; i--) {
@@ -230,6 +321,8 @@ export function updateEnemies() {
       Growths.moveLarva(f);
     } else if (f.pattern === 'hacker') {
       updateHacker(f);
+    } else if (f.pattern === 'reflector') {
+      updateReflector(f);
     } else {
       f.y += f.vy;
       f.time += 0.05;

@@ -77,6 +77,7 @@ async function inspect(page, p1, p2) {
             x: 1,
             y: 1,
             stunned: 3,
+            reflectFlash: 2,
             hp: 1,
             maxHp: 1,
             owner: 'p1',

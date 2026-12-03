@@ -312,6 +312,9 @@ function defeatBoss(target, killer, comboFactor) {
   state.frameCounter = 0; // Resets the level timer
 }
 
+// Points for special enemies (pattern); every other enemy gives 100
+const SPECIAL_ENEMY_POINTS = { hacker: 200, reflector: 300 };
+
 export function destroyTarget(target, killer = 'p1') {
   let fIndex = arrays.enemies.indexOf(target);
   let aIndex = arrays.asteroids.indexOf(target);
@@ -330,9 +333,7 @@ export function destroyTarget(target, killer = 'p1') {
     Audio.playExplosion(target.size >= 35 ? 'medium' : 'small');
     addScore(
       target.isEnemy
-        ? target.pattern === 'hacker'
-          ? 200
-          : 100
+        ? SPECIAL_ENEMY_POINTS[target.pattern] || 100
         : target.carriesPowerup
           ? 50
           : target.size >= 35

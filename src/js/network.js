@@ -920,6 +920,7 @@ export function serializeGameState() {
       ...(typeof f.rot === 'number' ? { rot: f.rot } : {}),
       ...(f.open !== undefined ? { open: !!f.open } : {}),
       ...(f.stunned > 0 ? { stunned: f.stunned } : {}),
+      ...(f.reflectFlash > 0 ? { reflectFlash: f.reflectFlash } : {}),
     })),
     asteroids: arrays.asteroids.map(a => ({
       id: a.id,
@@ -1338,6 +1339,7 @@ export function applyGameStateSnapshot(snapshot) {
             color: Entities.getEnemyColor(pattern),
             ...(typeof fData.rot === 'number' ? { rot: fData.rot } : {}),
             ...(fData.open !== undefined ? { open: !!fData.open } : {}),
+            reflectFlash: fData.reflectFlash || 0,
           },
           'enemy',
         );
@@ -1350,6 +1352,7 @@ export function applyGameStateSnapshot(snapshot) {
         existing.shieldHp = fData.shieldHp || 0;
         if (typeof fData.rot === 'number') existing.rot = fData.rot;
         if (fData.open !== undefined) existing.open = !!fData.open;
+        existing.reflectFlash = fData.reflectFlash || 0;
         setInterpolationTarget(existing, fData.x, fData.y);
       }
       showStun(existing, fData);

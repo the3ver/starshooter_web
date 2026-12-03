@@ -1,5 +1,5 @@
 {
-  "version": 20,
+  "version": 21,
   "fields": [
     ".asteroids",
     ".asteroids[].carriesPowerup",
@@ -64,6 +64,7 @@
     ".enemies[].maxHp",
     ".enemies[].open",
     ".enemies[].pattern",
+    ".enemies[].reflectFlash",
     ".enemies[].rot",
     ".enemies[].shieldHp",
     ".enemies[].size",

@@ -8,6 +8,7 @@ import * as Gleve from './gleve.js';
 import * as Viper from './viper.js';
 import * as Sniper from './sniper.js';
 import * as Display from './display.js';
+import * as Opponents from './opponents.js';
 import { createParticles } from './particles.js';
 
 // --- 9.10 MANUAL LASERS (projectiles) ---
@@ -385,6 +386,51 @@ function bounceOffMagma(l, target) {
   markDeflected(l, target, '#e67e22');
 }
 
+const REFLECTED_SPEED = 9; // slower than a player laser, so the shooter can dodge its own shot
+const BEAM_REFLECT_INTERVAL = 15; // a beam on the Prisma shield sends a shot back every 15 steps
+
+// Laser on the closed Prisma shield: no damage, flies back at its shooter (only the shooter can be hit)
+function reflectLaser(l, f) {
+  const shooter = l.owner === 'p2' && state.p2 ? state.p2 : state;
+  const dx = shooter.x + config.playerSize / 2 - (l.x + l.width / 2);
+  const dy = shooter.y + config.playerSize / 2 - (l.y + l.height / 2);
+  const dist = Math.hypot(dx, dy) || 1;
+  l.vx = (dx / dist) * REFLECTED_SPEED;
+  l.vy = -(dy / dist) * REFLECTED_SPEED; // lasers move with y -= vy
+  l.prismReflected = true;
+  l.pierce = false;
+  markDeflected(l, f, Entities.getEnemyColor('reflector'));
+  f.reflectFlash = Opponents.REFLECTOR_FLASH;
+}
+
+// Beam (autolaser, hitscan) of P1 on the closed Prisma shield: no damage, a shot back every BEAM_REFLECT_INTERVAL steps
+function reflectBeam(f) {
+  if (f.beamReflectTimer > 0) {
+    f.beamReflectTimer--;
+    return;
+  }
+  f.beamReflectTimer = BEAM_REFLECT_INTERVAL - 1;
+  const n = { x: f.x + f.size / 2, y: f.y + f.size };
+  const l = Display.create(
+    {
+      id: Entities.newId('l'),
+      color: '#00ffff',
+      x: n.x - 2,
+      y: n.y,
+      vx: 0,
+      vy: 0,
+      width: 4,
+      height: 20,
+      damage: 2,
+      owner: 'p1',
+    },
+    'laser',
+  );
+  arrays.laserArray.push(l);
+  reflectLaser(l, f);
+  l.damage = 2;
+}
+
 function markDeflected(l, target, color) {
   l.isDeflected = true;
   l.ignoreTarget = target; // Prevents endless colliding in the same frame
@@ -444,7 +490,8 @@ export function updateWeapons(laserActive, laserActiveP2) {
       let dist = Math.hypot(dx, dy);
       let angle = (Math.atan2(dx, -dy) * 180) / Math.PI;
       state.autolaserBeam = { x: sx, y: sy, length: dist, angle: angle };
-      applyBeamDamage(target, 1.5, 2.5);
+      if (Opponents.reflectorShieldCovers(target, -dx, -dy)) reflectBeam(target);
+      else applyBeamDamage(target, 1.5, 2.5);
     } else {
       state.autolaserBeam = null;
     }
@@ -471,7 +518,8 @@ export function updateWeapons(laserActive, laserActiveP2) {
     }
     if (target) {
       state.hitscanBeam = { x: sx, y: sy, length: closestDist };
-      applyBeamDamage(target, 5, 3);
+      if (Opponents.reflectorShieldCovers(target, 0, 1)) reflectBeam(target);
+      else applyBeamDamage(target, 5, 3);
     } else {
       state.hitscanBeam = { x: sx, y: sy, length: sy }; // All the way to the top
     }
@@ -491,7 +539,7 @@ export function updateWeapons(laserActive, laserActiveP2) {
     l.x += l.vx;
     l.y -= l.vy;
     l.rot = l.vx !== 0 ? (Math.atan2(-l.vy, l.vx) * 180) / Math.PI + 90 : 0;
-    if (l.y < -30 || l.x < -30 || l.x > config.playfieldWidth + 30) {
+    if (l.y < -30 || l.y > config.playfieldHeight + 30 || l.x < -30 || l.x > config.playfieldWidth + 30) {
       Display.remove(l);
       arrays.laserArray.splice(i, 1);
       continue;
@@ -499,7 +547,8 @@ export function updateWeapons(laserActive, laserActiveP2) {
 
     // Kollision
     let hitTarget = null;
-    for (let j = 0; j < allTargets.length; j++) {
+    // Reflected by a Prisma: now an enemy shot, hits only its shooter
+    for (let j = 0; j < (l.prismReflected ? 0 : allTargets.length); j++) {
       let z = allTargets[j];
       if (z === l.ignoreTarget) continue; // Ignore the target after a bounce
       if ((z.immune || 0) <= 0) {
@@ -515,7 +564,9 @@ export function updateWeapons(laserActive, laserActiveP2) {
         }
       }
     }
-    if (hitTarget) {
+    if (hitTarget && Opponents.reflectorShieldCovers(hitTarget, -l.vx, l.vy)) {
+      reflectLaser(l, hitTarget);
+    } else if (hitTarget) {
       if (!hitTarget.isIndestructible) {
         if ((hitTarget.shieldHp || 0) > 0) {
           hitTarget.shieldHp -= l.damage;
