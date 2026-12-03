@@ -38,9 +38,9 @@ function showStun(o) {
 // Laser gate: toggle warn/active state classes; draw the beam from the left emitter (x < partner.x)
 // along its rotated local +Y axis (rot = -90 points right) up to the partner center
 function drawGateBeam(f) {
-  f.el.classList.toggle('gate-warn', f.gate === 1);
-  f.el.classList.toggle('gate-an', f.gate === 2);
-  const beam = f.el.querySelector('.gate-strahl');
+  f.el.classList.toggle('zaun-warnung', f.gate === 1);
+  f.el.classList.toggle('zaun-an', f.gate === 2);
+  const beam = f.el.querySelector('.zaun-strahl');
   if (!beam) return;
   if (f.gate > 0 && f.gateId) {
     const partner = arrays.enemies.find(o => o !== f && o.pattern === 'gate' && o.gateId === f.gateId);
@@ -96,8 +96,8 @@ function drawAsteroid(a) {
 function drawWeldBeam(b) {
   b.el.classList.toggle('kran-telegraph', b.weld === 1);
   b.el.classList.toggle('kran-schweiss', b.weld === 2);
-  b.el.classList.toggle('kran-dir-rechts', b.weldDir > 0);
-  b.el.classList.toggle('kran-dir-links', b.weldDir < 0);
+  b.el.classList.toggle('kran-richtung-rechts', b.weldDir > 0);
+  b.el.classList.toggle('kran-richtung-links', b.weldDir < 0);
   const laser = b.el.querySelector('.kran-laser');
   if (!laser) return;
   if (b.weld > 0 && typeof b.weldX === 'number') {
