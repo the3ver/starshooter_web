@@ -1,5 +1,6 @@
 import { config, arrays, isCoopMode } from './state.js';
 import * as Display from './display.js';
+import * as Audio from './audio.js';
 import { newId } from './entities.js';
 import { nextPlayerMiddle } from './opponents.js';
 
@@ -127,6 +128,7 @@ function updateDrone(f) {
     f.phase = 'dive';
     f.dive = true;
     f.open = true;
+    if (f.slot === 0) Audio.playDroneDive(); // once per swarm (slot 0 dives first)
     return;
   }
   f.x += f.vx;
@@ -143,6 +145,7 @@ export function createTug(fromLeft = Math.random() < 0.5) {
   const tug = baseValues('tug', x, -g);
   Object.assign(tug, { vx: direction * TUG_VX, vy: TUG_VY, rot: direction === 1 ? -90 : 90 });
   arrays.enemies.push(Display.create(tug, 'enemy'));
+  Audio.playTugHorn();
   const container = {
     id: newId('a'),
     x: fromLeft ? x - TUG_GAP - c : x + g + TUG_GAP,

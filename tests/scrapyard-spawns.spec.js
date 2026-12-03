@@ -192,3 +192,17 @@ test('Online: drones in the dive and the container reach the client', async ({ p
   });
   expect(r).toEqual({ drones: 5, diving: 1, container: true, magma: false, tug: true });
 });
+
+test('Sounds: one dive sound per swarm, the tug horn when it appears', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const { S, Opp } = window.__sy;
+    const Audio = await import('./js/audio.js');
+    Audio.clearAudioHistory();
+    S.createTug(true);
+    S.createSwarm(5);
+    for (let i = 0; i < S.FORMATION_STEPS + 5 * S.DIVE_STAGGER; i++) Opp.updateEnemies();
+    const names = Audio.audioHistory.map(s => s.name);
+    return { dive: names.filter(n => n === 'droneDive').length, horn: names.filter(n => n === 'tugHorn').length };
+  });
+  expect(r).toEqual({ dive: 1, horn: 1 });
+});
