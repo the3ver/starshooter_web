@@ -1,6 +1,6 @@
 # Architektur und Module
 
-Referenz zu .agents/AGENTS.md (dort stehen die Regeln, hier die Details).
+Referenz zu AGENTS.md (dort stehen die Regeln, hier die Details).
 
 ## Architektur & Projektstruktur
 Das Projekt ist in modular gegliederte ES-Module strukturiert:

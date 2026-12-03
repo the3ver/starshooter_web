@@ -1,6 +1,6 @@
 # Anzeige-Schicht
 
-Referenz zu .agents/AGENTS.md (dort stehen die Regeln, hier die Details).
+Referenz zu AGENTS.md (dort stehen die Regeln, hier die Details).
 
 - **HUD bleibt DOM:** Energie-, Leben-, Cooldown- und Boss-Balken, Menues und Overlays liegen ueber dem Spielfeld und bleiben bewusst HTML (`dom` in `state.js`, `utils.js`); auch mit Canvas/WebGL fuer das Spielfeld. Die Anzeige-Schicht betrifft nur Inhalte von `#spielfeld`.
 - **Trennung:** Die Spiellogik aendert bei Weltobjekten (Listen in `arrays`) nur Modellfelder. Erzeugt und gezeichnet wird ueber `display.js`, das an ein Backend weiterreicht (Standard `display-dom.js`). Eine andere Engine (Canvas, WebGL, PixiJS) implementiert `create(obj, kind)`, `drawWorld()` und `remove(obj)` und wird per `Display.setBackend()` eingesetzt.

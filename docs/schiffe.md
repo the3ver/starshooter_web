@@ -1,6 +1,6 @@
 # Waffensysteme und Schiffe
 
-Referenz zu .agents/AGENTS.md (dort stehen die Regeln, hier die Details).
+Referenz zu AGENTS.md (dort stehen die Regeln, hier die Details).
 
 1. **Laser (L / B):** Primärwaffe, verbraucht Energie (Balken regeneriert automatisch). Stufe 5: Hitscan-Laser.
 2. **Raketen (K / V):** Proximity-Zünder, Flächenschaden, 3-Phasen Homing-Physik.

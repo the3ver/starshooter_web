@@ -1,12 +1,12 @@
 # Plan: Restliche Effekte in die Anzeige-Schicht verlagern
 
-> Erledigt am 2026-10-15 (A1 bis A9 umgesetzt, nicht committet). Der Plan bleibt als Dokumentation stehen; der aktuelle Stand steht in `.agents/AGENTS.md`, Abschnitt "Anzeige-Schicht".
+> Erledigt am 2026-10-15 (A1 bis A9 umgesetzt, nicht committet). Der Plan bleibt als Dokumentation stehen; der aktuelle Stand steht in `AGENTS.md`, Abschnitt "Anzeige-Schicht".
 
 Stand: v1.15.4 (Commit `7b03faa`). Dieser Plan beschreibt die letzten Schritte, damit die Spiellogik nichts mehr in `#spielfeld` zeichnet. Er ist für einen Agenten geschrieben, der die Codebasis nicht kennt. Jede Aufgabe ist einzeln umsetzbar und endet mit grünen Tests.
 
 ## 1. Was schon erledigt ist (lesen vor dem Start)
 
-- `.agents/AGENTS.md`, Abschnitt "Anzeige-Schicht (Vorbereitung fuer eine andere Engine)": Regeln, Modellfelder, Wächtertests.
+- `AGENTS.md`, Abschnitt "Anzeige-Schicht (Vorbereitung fuer eine andere Engine)": Regeln, Modellfelder, Wächtertests.
 - `src/js/anzeige.js`: Schnittstelle. Pflichtfunktionen eines Backends: `erzeuge(obj, art)`, `zeichneWelt()`, `zeichneSpieler()`, `entferne(obj)`, `blitze(obj, staerke)`.
 - `src/js/anzeige-dom.js`: DOM-Backend. Tabellen `ZEICHNER` (je Liste in `arrays`) und `ZEICHNER_JE_ART` (je Objektart), `zeichneSchiff`, `zeichneStrahlen`.
 - `src/js/anzeige-dom-objekte.js`: Elementbau je Art (`ERZEUGER`), SVG-Vorlagen.
@@ -29,7 +29,7 @@ Grundregel: Logik ändert nur Modellfelder und ruft `Anzeige.*` auf. Elemente, `
 7. Zeilenenden: `src/js/utils.js` liegt im Repo mit CRLF und endet ohne Zeilenumbruch auf `}\r`. Beim Stagen: `git add -u` und danach `git -c core.autocrlf=false add src/js/utils.js`. Vor dem Commit `git diff --cached --stat` prüfen. Mehr als ein paar hundert Zeilen pro Datei bedeuten ein Zeilenenden-Problem.
 8. Version je Commit mit Funktionsänderung um eine Patch-Stufe erhöhen: `package.json`, `src/index.html` (`#version-anzeige`), `README.md` (Badge), `src/js/changelog.js` (`GAME_VERSION` plus neuer Eintrag in `changelogData`, kurz und für Spieler verständlich).
 9. Online-Protokoll: Ändert sich ein Feld im Snapshot oder in einem Netz-Ereignis, `PROTOKOLL_VERSION` in `src/js/netzkodierung.js` erhöhen und die zwei fest prüfenden Tests anpassen (`tests/sniper.spec.js` "Protokollversion ist 14", `tests/online-client.spec.js` `expect(r.protokoll)`). Ziel dieses Plans ist, das Protokoll nicht zu ändern.
-10. `.agents/AGENTS.md` nach jeder Aufgabe nachziehen (Abschnitt "Anzeige-Schicht", Liste "Noch direkt im DOM").
+10. `AGENTS.md` nach jeder Aufgabe nachziehen (Abschnitt "Anzeige-Schicht", Liste "Noch direkt im DOM").
 11. Commit und Push nur nach Freigabe durch den Nutzer.
 
 ## 3. Bestandsaufnahme (was noch direkt zeichnet)
@@ -181,7 +181,7 @@ Schritte:
 
 1. Globaler Wächter in `tests/anzeige.spec.js`: In `gegner.js`, `boss.js`, `waffen.js`, `powerups.js`, `partikel.js`, `gleve.js`, `sniper.js`, `viper.js`, `hack.js`, `entities.js`, `spieler.js`, `client.js`, `loop.js`, `effekte.js` kommen `document.createElement`, `dom.spielfeld` und `.isConnected` nicht vor. HUD-Zugriffe über `document.getElementById` auf HUD-Elemente bleiben erlaubt.
 2. Null-Backend-Test: ein Backend, das alle Pflichtfunktionen als leere Funktionen hat. Damit ein Spiel starten (`state.spielLaeuft = true`, Level 3, Gleve als P1, Sniper als Bot-P2 im Coop) und 600 Schritte mit `simulationsSchritt()` laufen lassen, dazu Boss, Granaten, Minen und Bomben auslösen. Erwartung: keine Exception, und `#spielfeld` hat danach keine neuen Kinder gegenüber dem Start (Kinder vorher zählen, nachher vergleichen). Das ist der Nachweis, dass ein anderes Backend genügt.
-3. `.agents/AGENTS.md`: Liste "Noch direkt im DOM" auf das reduzieren, was bewusst HTML bleibt (HUD, Menüs, Cutszene, Lobby, mobile Steuerung). Abschnitt um `arrays.effekte`, `effekte.js`, die neuen Arten und `blitzeSpielfeld` ergänzen. Diese Plan-Datei danach löschen oder als erledigt markieren.
+3. `AGENTS.md`: Liste "Noch direkt im DOM" auf das reduzieren, was bewusst HTML bleibt (HUD, Menüs, Cutszene, Lobby, mobile Steuerung). Abschnitt um `arrays.effekte`, `effekte.js`, die neuen Arten und `blitzeSpielfeld` ergänzen. Diese Plan-Datei danach löschen oder als erledigt markieren.
 
 ## 6. Prüfliste je Aufgabe
 
