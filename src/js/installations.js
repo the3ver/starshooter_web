@@ -1,5 +1,6 @@
 import { state, config, arrays, isCoopMode } from './state.js';
 import * as Display from './display.js';
+import * as Audio from './audio.js';
 import * as Utils from './utils.js';
 import * as Entities from './entities.js';
 import * as Growths from './growths.js';
@@ -134,6 +135,7 @@ function updateTurret(f) {
   if (f.phase === 'idle' && f.phaseTimer <= 0) {
     f.phase = 'aim';
     f.open = true;
+    Audio.playTurretCharge();
     f.phaseTimer = TURRET_AIM;
   } else if (f.phase === 'aim' && f.phaseTimer <= 0) {
     f.phase = 'salvo';
@@ -161,6 +163,9 @@ function updateGate(f) {
   if (f.phaseTimer <= 0) {
     f.gate = (f.gate + 1) % 3;
     f.phaseTimer = [GATE_OFF, GATE_WARN, GATE_ON][f.gate];
+    // One sound per fence (the left emitter)
+    if (f.side === 'l' && f.gate === 1) Audio.playGateWarn();
+    if (f.side === 'l' && f.gate === 2) Audio.playGateOn();
   }
   if (f.gate === 2 && f.side === 'l') beamHits(f);
 }
@@ -170,6 +175,7 @@ function updateMagnet(f) {
   if (f.phaseTimer > 0) return;
   f.open = !f.open;
   f.phaseTimer = f.open ? MAGNET_ON : MAGNET_OFF;
+  if (f.open) Audio.playMagnetHum();
 }
 
 // Every step from updateEnemies: hold at the edge, then the kind's cadence
