@@ -167,7 +167,9 @@ async function measure(page, { ship, scenario, seed, maxSteps }) {
           break;
         }
       }
-      if (isBoss && arrays.bosses[0]) bossHpRest = Math.round(arrays.bosses[0].hp);
+      // Remaining boss HP (sum of all parts for multi-part bosses such as the dock crane)
+      if ((isBoss || levelRun) && arrays.bosses.length)
+        bossHpRest = Math.round(arrays.bosses.reduce((n, b) => n + b.hp, 0));
       return { steps, victory, hit, kills, escaped, bossHpRest };
     },
     { ship, scenario, seed, maxSteps },

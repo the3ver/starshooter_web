@@ -193,3 +193,16 @@ test('Online: girder marker travels as fifth number 2, bone stays 1; the client 
     [false, false, true, false],
   ]);
 });
+
+test('Online: the cross strut marker reaches the client together with girder', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const { Rock } = window.__fe;
+    const p = { l: 150, r: 150, inner: 200, ib: 0, girder: true, strut: true };
+    const text = Rock.profileAsText({ top: p, bottom: { ...p, strut: false } });
+    const back = Rock.profileFromText(text);
+    return { text, top: [back.top.girder, back.top.strut], bottom: [back.bottom.girder, !!back.bottom.strut] };
+  });
+  expect(r.text).toBe('150 150 200 0 6,150 150 200 0 2');
+  expect(r.top).toEqual([true, true]);
+  expect(r.bottom).toEqual([true, false]);
+});

@@ -12,7 +12,7 @@
 //   Delta of an object: changed fields, '_d' = removed fields, '_r' = value replaced.
 //   If 'i' is missing, the ids stay as in the last packet; if a list is missing, it is unchanged.
 
-export const PROTOCOL_VERSION = 25;
+export const PROTOCOL_VERSION = 26;
 export const KEYFRAME_INTERVAL = 30; // every 30th packet is a keyframe (~1 s)
 export const DR_TOLERANCE = 0.5; // px, from this deviation on x/y is sent along
 

@@ -292,20 +292,24 @@ function checkPlayer(pState, key) {
 }
 
 // Online: segments as text "l r im ib,l r im ib" (top, bottom), integers.
-// A point with a marker (1 = bone of the island boss, 2 = girder of the scrapyard) carries the marker's code as fifth number
-const MARKERS = ['bone', 'girder'];
+// Markers of a point travel as a fifth number, a bit mask: 1 = bone (island boss), 2 = girder, 4 = cross strut
+const MARKERS = ['bone', 'girder', 'strut'];
 export function profileAsText(s) {
   const t = p => {
-    const marker = MARKERS.findIndex(m => p[m]) + 1;
-    return [p.l, p.r, p.inner, p.ib].map(v => Math.round(v)).join(' ') + (marker ? ' ' + marker : '');
+    const mask = MARKERS.reduce((m, k, i) => (p[k] ? m | (1 << i) : m), 0);
+    return [p.l, p.r, p.inner, p.ib].map(v => Math.round(v)).join(' ') + (mask ? ' ' + mask : '');
   };
   return `${t(s.top)},${t(s.bottom)}`;
 }
 
 export function profileFromText(text) {
   const [top, bottom] = text.split(',').map(part => {
-    const [l, r, inner, ib, marker] = part.split(' ').map(Number);
-    return marker ? { l, r, inner, ib, [MARKERS[marker - 1]]: true } : { l, r, inner, ib };
+    const [l, r, inner, ib, mask = 0] = part.split(' ').map(Number);
+    const p = { l, r, inner, ib };
+    MARKERS.forEach((k, i) => {
+      if (mask & (1 << i)) p[k] = true;
+    });
+    return p;
   });
   return { top, bottom };
 }
