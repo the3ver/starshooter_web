@@ -4,10 +4,20 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 export const root = join(import.meta.dirname, '..');
-const STATE_FILE = process.env.CHECK_STATE_FILE || join(root, '.claude', '.check-state.json');
+// State per working tree inside the git directory: never committed, never seen by Prettier, and two
+// worktrees (one per agent) do not share it.
+export function stateFile(env = process.env) {
+  if (env.CHECK_STATE_FILE) return env.CHECK_STATE_FILE;
+  const gitPath = execFileSync('git', ['rev-parse', '--git-path', 'agent-check-state.json'], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim();
+  return resolve(root, gitPath);
+}
+const STATE_FILE = stateFile();
 const PATHS = [
   'src',
   'tests',

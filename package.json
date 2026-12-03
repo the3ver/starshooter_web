@@ -11,7 +11,8 @@
     "fmt": "prettier --write .",
     "screenshot": "playwright test -c playwright.screenshot.config.js",
     "balancing": "playwright test -c playwright.balancing.config.js",
-    "release": "node scripts/version.mjs"
+    "release": "node scripts/version.mjs",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "repository": {
     "type": "git",
