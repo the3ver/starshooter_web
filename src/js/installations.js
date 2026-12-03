@@ -163,11 +163,17 @@ function updateGate(f) {
   if (f.phaseTimer <= 0) {
     f.gate = (f.gate + 1) % 3;
     f.phaseTimer = [GATE_OFF, GATE_WARN, GATE_ON][f.gate];
-    // One sound per fence (the left emitter)
-    if (f.side === 'l' && f.gate === 1) Audio.playGateWarn();
-    if (f.side === 'l' && f.gate === 2) Audio.playGateOn();
+    gateSound(f, (f.gate + 2) % 3);
   }
   if (f.gate === 2 && f.side === 'l') beamHits(f);
+}
+
+// Warning and beam sound when a fence changes its state; one sound per fence (the left emitter).
+// Host from updateGate, online client from the snapshot (the warning is a telegraph for both players)
+export function gateSound(f, previous) {
+  if (f.side !== 'l' || f.gate === previous) return;
+  if (f.gate === 1) Audio.playGateWarn();
+  if (f.gate === 2) Audio.playGateOn();
 }
 
 function updateMagnet(f) {

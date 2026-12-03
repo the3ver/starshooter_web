@@ -249,7 +249,9 @@ export function tickStun(z) {
 }
 
 // Patterns with their own attack logic: no generic enemy laser
-const OWN_FIRE_PATTERNS = new Set(['hacker', 'reflector', ...Installations.KINDS, ...ScrapyardSpawns.PATTERNS]);
+// Patterns with their own fire control (no standard shot). Literal names instead of the module exports:
+// opponents.js sits in import cycles (network.js -> installations.js -> opponents.js), the exports may not be ready at load
+const OWN_FIRE_PATTERNS = new Set(['hacker', 'reflector', 'turret', 'gate', 'magnet', 'drone', 'tug']);
 
 export function updateEnemies() {
   for (let i = arrays.enemies.length - 1; i >= 0; i--) {

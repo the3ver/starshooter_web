@@ -250,3 +250,34 @@ test('Arms are vulnerable after the entry, only the closed core stays armored', 
     ['craneArm', false],
   ]);
 });
+
+test('Online client hears the welding telegraph and beam from the snapshot', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const { parts, toFight, state } = window.__dk;
+    const Network = await import('./js/network.js');
+    const Audio = await import('./js/audio.js');
+    toFight();
+    const [arm] = parts();
+    const snaps = [0, 1, 1, 2].map(w => {
+      arm.weld = w;
+      return JSON.parse(JSON.stringify(Network.serializeGameState()));
+    });
+    const network = state.network;
+    state.network = { isOnline: true, isHost: false, connected: true };
+    Network.applyGameStateSnapshot(snaps[0]);
+    Audio.clearAudioHistory();
+    snaps.slice(1).forEach(s => Network.applyGameStateSnapshot(s));
+    state.network = network;
+    return Audio.audioHistory.map(s => s.name).filter(n => n.startsWith('weld'));
+  });
+  expect(r).toEqual(['weldCharge', 'weldBeam']);
+});
+
+test('Crane HP: two arms and the core together have 57 % of a standard boss of the level', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const { parts, state } = window.__dk;
+    const base = (400 + (state.level - 1) * 350) * 1.2;
+    return { sum: parts().reduce((n, p) => n + p.maxHp, 0), base };
+  });
+  expect(r.sum / r.base).toBeCloseTo(0.57, 2);
+});

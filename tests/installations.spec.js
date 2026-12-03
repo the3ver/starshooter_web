@@ -281,3 +281,71 @@ test('Sounds: turret aims, fence warns and fires once per pair, magnet switches 
   });
   expect(r).toEqual({ turretCharge: 1, gateWarn: 1, gateOn: 1, magnetHum: 1 });
 });
+
+test('Online client hears the fence warning and beam from the snapshot, once per fence', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const { I, state, segment } = window.__in;
+    const Network = await import('./js/network.js');
+    const Audio = await import('./js/audio.js');
+    const pair = I.createGate(segment(300));
+    const snap0 = JSON.parse(JSON.stringify(Network.serializeGameState()));
+    pair.forEach(f => (f.gate = 1));
+    const snap1 = JSON.parse(JSON.stringify(Network.serializeGameState()));
+    pair.forEach(f => (f.gate = 2));
+    const snap2 = JSON.parse(JSON.stringify(Network.serializeGameState()));
+    const network = state.network;
+    state.network = { isOnline: true, isHost: false, connected: true };
+    Network.applyGameStateSnapshot(snap0);
+    Audio.clearAudioHistory();
+    Network.applyGameStateSnapshot(snap1);
+    Network.applyGameStateSnapshot(snap1);
+    Network.applyGameStateSnapshot(snap2);
+    state.network = network;
+    return Audio.audioHistory.map(s => s.name).filter(n => n.startsWith('gate'));
+  });
+  expect(r).toEqual(['gateWarn', 'gateOn']);
+});
+
+test('Fence beam band: hits exactly while the ship overlaps beam y +- BEAM_HALF_HEIGHT', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const { I, Opp, state, segment, config, Display, arrays } = window.__in;
+    const g = config.playerSize;
+    const hitAt = shipY => {
+      for (const name of ['enemies']) {
+        arrays[name].forEach(Display.remove);
+        arrays[name].length = 0;
+      }
+      const [left, right] = I.createGate(segment(300));
+      [left, right].forEach(f => {
+        f.gate = 1;
+        f.phaseTimer = 1;
+      });
+      const beamY = left.y + left.size / 2;
+      state.invulnerableTimer = 0;
+      state.x = 185;
+      state.y = shipY(beamY);
+      Opp.updateEnemies();
+      return state.invulnerableTimer > 0;
+    };
+    const h = I.BEAM_HALF_HEIGHT;
+    return {
+      topInside: hitAt(y => y + h - 0.5), // ship top edge just above the lower band edge
+      topOutside: hitAt(y => y + h + 0.5),
+      bottomInside: hitAt(y => y - h + 0.5 - g), // ship bottom edge just below the upper band edge
+      bottomOutside: hitAt(y => y - h - 0.5 - g),
+    };
+  });
+  expect(r).toEqual({ topInside: true, topOutside: false, bottomInside: true, bottomOutside: false });
+});
+
+test('Magnet range: pulls just inside MAGNET_RANGE, not at it', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const { I, segment } = window.__in;
+    const m = I.createInstallation('magnet', segment(300), 'l');
+    m.open = true;
+    const my = m.y + m.size / 2;
+    return [I.magnetPullAt(300, my + I.MAGNET_RANGE - 0.5), I.magnetPullAt(300, my - I.MAGNET_RANGE)];
+  });
+  expect(r[0]).toBeCloseTo(-1.2, 5);
+  expect(r[1]).toBe(0);
+});

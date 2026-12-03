@@ -206,3 +206,14 @@ test('Sounds: one dive sound per swarm, the tug horn when it appears', async ({ 
   });
   expect(r).toEqual({ dive: 1, horn: 1 });
 });
+
+test('Own fire patterns cover all installations and scrapyard opponents', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const I = await import('./js/installations.js');
+    const { S } = window.__sy;
+    const res = await fetch('./js/opponents.js').then(x => x.text());
+    const list = res.match(/OWN_FIRE_PATTERNS = new Set\(\[([^\]]*)\]/)[1];
+    return [...I.KINDS, ...S.PATTERNS].filter(k => !list.includes(`'${k}'`));
+  });
+  expect(r).toEqual([]);
+});

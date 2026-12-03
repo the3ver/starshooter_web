@@ -3,6 +3,8 @@ import * as Cutscene from './cutscene.js';
 import * as Utils from './utils.js';
 import * as Entities from './entities.js';
 import * as Audio from './audio.js';
+import * as Installations from './installations.js';
+import * as DockCrane from './dockcrane.js';
 import { p1Display, setInterpolationTarget, deriveSpeed, snapshotReceived, applyP1Display } from './client.js';
 import { endPause, processPauseEvent } from './pause.js';
 import { GAME_VERSION } from './changelog.js';
@@ -1360,7 +1362,11 @@ export function applyGameStateSnapshot(snapshot) {
         if (typeof fData.rot === 'number') existing.rot = fData.rot;
         if (fData.open !== undefined) existing.open = !!fData.open;
         existing.reflectFlash = fData.reflectFlash || 0;
-        if (fData.gateId) existing.gate = fData.gate || 0;
+        if (fData.gateId) {
+          const previous = existing.gate;
+          existing.gate = fData.gate || 0;
+          Installations.gateSound(existing, previous);
+        }
         setInterpolationTarget(existing, fData.x, fData.y);
       }
       showStun(existing, fData);
@@ -1455,8 +1461,11 @@ export function applyGameStateSnapshot(snapshot) {
         existing.y = bData.y;
         existing.hp = bData.hp;
         if (bData.open !== undefined) existing.open = !!bData.open;
-        if (bData.weld !== undefined)
+        if (bData.weld !== undefined) {
+          const previous = existing.weld;
           Object.assign(existing, { weld: bData.weld, weldX: bData.weldX, weldDir: bData.weldDir });
+          DockCrane.weldSound(existing, previous);
+        }
         setInterpolationTarget(existing, bData.x, bData.y);
       }
       showStun(existing, bData);

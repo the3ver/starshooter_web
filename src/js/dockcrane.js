@@ -35,6 +35,9 @@ export const WELD_TELEGRAPH = 60;
 export const WELD_SWEEP = 120;
 export const WELD_WIDTH = 14;
 export const STRUCTURE_COLOR = '#e0a030';
+// Share of the standard boss HP per part (two arms + core = 0.57 of a standard boss)
+export const ARM_SHARE = 0.2;
+export const CORE_SHARE = 0.17;
 
 let crane = null; // { phase: 'entry' | 'fight' | 'enrage', partsTotal }
 
@@ -62,7 +65,8 @@ function partHp(kind) {
   const mult = isCoopMode() ? 1.4 : 1.0;
   const total = (400 + (state.level - 1) * 350) * mult * 1.2;
   // Core a bit weaker than an arm: it is armored most of the time and only open while the bay builds
-  return Math.round(total * (kind === 'craneCore' ? 0.3 : 0.35));
+  // Balancing 2026-12-03 (npm run balancing, L5_level): with 0.3/0.35 no bot ship beat the crane in 9000 steps
+  return Math.round(total * (kind === 'craneCore' ? CORE_SHARE : ARM_SHARE));
 }
 
 function createPart(kind, side, nr) {
@@ -191,7 +195,11 @@ function updateCore(p) {
 function updateWeld(p) {
   const b = config.playfieldWidth;
   p.weldTimer--;
-  if (p.weldTimer <= 0) nextWeldPhase(p);
+  if (p.weldTimer <= 0) {
+    const previous = p.weld;
+    nextWeldPhase(p);
+    weldSound(p, previous);
+  }
   if (p.weld === 2) {
     p.weldX += (p.weldDir * b) / WELD_SWEEP;
     weldHits(p);
@@ -205,11 +213,9 @@ function nextWeldPhase(p) {
     p.weldDir = nextPlayerMiddle(p).x < b / 2 ? -1 : 1; // sweep towards the player's side
     p.weldX = p.weldDir === 1 ? 0 : b;
     p.weldTimer = WELD_TELEGRAPH;
-    Audio.playWeldCharge();
   } else if (p.weld === 1) {
     p.weld = 2;
     p.weldTimer = WELD_SWEEP;
-    Audio.playWeldBeam();
   } else {
     p.weld = 0;
     p.weldTimer = WELD_PAUSE;
@@ -242,6 +248,13 @@ export function updatePart(p, stunned) {
   if (p.bossType === 'craneArm') updateArm(p);
   else updateCore(p);
   if (p.enragePhaseActive) updateWeld(p);
+}
+
+// Telegraph and beam sound when the welding laser changes its state (host and online client from the snapshot)
+export function weldSound(p, previous) {
+  if (p.weld === previous) return;
+  if (p.weld === 1) Audio.playWeldCharge();
+  if (p.weld === 2) Audio.playWeldBeam();
 }
 
 // Welding beam for the bot: { x, warn, dir } or null
