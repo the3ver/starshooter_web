@@ -289,8 +289,62 @@ const EYE_SVG = `
   </svg>
 `;
 
-function getBossSVGHtml(bType, bossColor) {
+// Dock crane boss (scrapyard): central assembly bay with overhead gantry beam (visual only, no hitbox),
+// armored shutters opening on .offen to expose the reactor core, plus swinging crane arms; each part carries
+// .kran-laser for the vertical welding-beam telegraph and enrage sweep
+const CRANE_CORE_SVG = `
+  <div class="kran-laser"></div>
+  <svg viewBox="0 0 72 72" style="position: absolute; width: 100%; height: 100%; overflow: visible; z-index: 2;">
+    <g class="kran-portal">
+      <rect x="-240" y="-14" width="552" height="14" rx="2" fill="#26313d" stroke="#141b22" stroke-width="1.6"/>
+      <rect x="-236" y="-11" width="544" height="4" fill="#46596b"/>
+      <path d="M-210 -14 L-195 0 M-160 -14 L-145 0 M-110 -14 L-95 0 M-60 -14 L-45 0 M115 -14 L130 0 M165 -14 L180 0 M215 -14 L230 0 M265 -14 L280 0" stroke="#1b242e" stroke-width="3"/>
+      <rect x="-236" y="-4" width="28" height="4" fill="#e0a81e"/>
+      <rect x="280" y="-4" width="28" height="4" fill="#e0a81e"/>
+    </g>
+    <rect x="4" y="4" width="64" height="62" rx="4" fill="#324150" stroke="#182028" stroke-width="2"/>
+    <rect x="10" y="10" width="52" height="48" rx="3" fill="#1b242e" stroke="#4e6275" stroke-width="1.4"/>
+    <circle class="kran-kern" cx="36" cy="36" r="14" fill="#b84a18" stroke="#ffb347" stroke-width="2"/>
+    <circle cx="36" cy="36" r="6" fill="#ffe6a3"/>
+    <g class="bucht-klappe-links">
+      <rect x="11" y="11" width="25" height="46" rx="2" fill="#4b5e70" stroke="#182028" stroke-width="1.4"/>
+      <line x1="15" y1="20" x2="32" y2="20" stroke="#2c3a48" stroke-width="2"/>
+      <line x1="15" y1="48" x2="32" y2="48" stroke="#2c3a48" stroke-width="2"/>
+    </g>
+    <g class="bucht-klappe-rechts">
+      <rect x="36" y="11" width="25" height="46" rx="2" fill="#4b5e70" stroke="#182028" stroke-width="1.4"/>
+      <line x1="40" y1="20" x2="57" y2="20" stroke="#2c3a48" stroke-width="2"/>
+      <line x1="40" y1="48" x2="57" y2="48" stroke="#2c3a48" stroke-width="2"/>
+    </g>
+    <rect x="8" y="62" width="56" height="6" rx="1" fill="#e0a81e" stroke="#182028" stroke-width="1.2"/>
+    <path d="M16 62 L21 68 M28 62 L33 68 M40 62 L45 68 M52 62 L57 68" stroke="#1b1f24" stroke-width="2.2"/>
+  </svg>
+`;
+
+function craneArmSvg(isLeft) {
+  const flip = isLeft ? '' : ' transform="translate(56 0) scale(-1 1)"';
+  return `
+    <div class="kran-laser"></div>
+    <svg viewBox="0 0 56 56" style="position: absolute; width: 100%; height: 100%; overflow: visible; z-index: 2;">
+      <g${flip}>
+        <rect x="16" y="-8" width="24" height="14" rx="2" fill="#26313d" stroke="#182028" stroke-width="1.4"/>
+        <rect x="10" y="6" width="36" height="22" rx="3" fill="#3a4c5e" stroke="#182028" stroke-width="1.6"/>
+        <rect x="14" y="10" width="28" height="6" fill="#e0a81e"/>
+        <path d="M19 10 L23 16 M27 10 L31 16 M35 10 L39 16" stroke="#1b1f24" stroke-width="2"/>
+        <circle cx="28" cy="24" r="7" fill="#53687e" stroke="#182028" stroke-width="1.5"/>
+        <circle cx="28" cy="24" r="3" fill="#d08a2a"/>
+        <path d="M16 28 L10 44 L17 52 L22 48 L19 41 L23 31 Z" fill="#64788c" stroke="#182028" stroke-width="1.4"/>
+        <path d="M40 28 L46 44 L39 52 L34 48 L37 41 L33 31 Z" fill="#64788c" stroke="#182028" stroke-width="1.4"/>
+        <rect x="24" y="30" width="8" height="14" rx="1" fill="#26313d" stroke="#182028" stroke-width="1.2"/>
+      </g>
+    </svg>
+  `;
+}
+
+function getBossSVGHtml(bType, bossColor, isLeft = true) {
   if (bType === 'eye') return EYE_SVG;
+  if (bType === 'craneCore') return CRANE_CORE_SVG;
+  if (bType === 'craneArm') return craneArmSvg(isLeft);
   let defs = `<defs>
     <radialGradient id='gMet' cx='50%' cy='30%' r='60%'><stop offset='0%' stop-color='#ffffff'/><stop offset='20%' stop-color='${bossColor}'/><stop offset='100%' stop-color='#222222'/></radialGradient>
     <radialGradient id='gSha' cx='50%' cy='20%' r='80%'><stop offset='0%' stop-color='${bossColor}'/><stop offset='70%' stop-color='#000000'/><stop offset='100%' stop-color='#000000'/></radialGradient>
@@ -501,9 +555,12 @@ function bossElement(b) {
   el.classList.add('boss-schiff');
   // Eyes of the island boss sit fixed on the skeleton (no hover animation)
   if (b.bossType === 'eye') el.classList.add('boss-auge');
+  const isCrane = b.bossType === 'craneCore' || b.bossType === 'craneArm';
+  if (isCrane) el.classList.add('boss-kran');
+  const isLeft = b.side ? b.side === 'l' : b.x + (b.size || 56) / 2 < config.playfieldWidth / 2;
   // eslint-disable-next-line no-unsanitized/property -- boss SVG with a locally computed color
-  el.innerHTML = getBossSVGHtml(b.bossType, b.glowColor);
-  el.style.filter = `drop-shadow(0 10px 20px rgba(0,0,0,0.9)) drop-shadow(0 0 15px ${b.glowColor})`;
+  el.innerHTML = getBossSVGHtml(b.bossType, b.glowColor, isLeft);
+  if (!isCrane) el.style.filter = `drop-shadow(0 10px 20px rgba(0,0,0,0.9)) drop-shadow(0 0 15px ${b.glowColor})`;
   el.style.width = b.size + 'px';
   el.style.height = b.size + 'px';
   return el;

@@ -534,3 +534,161 @@ test('Bot bombs drone swarm, dodges diving drones and scrap containers, and igno
   expect(r.gleveTarget).toBeNull();
   expect(r.containerDodgeDx).toBeLessThan(0);
 });
+
+test('Dock crane core opens shutters on open, renders gantry portal, and draws telegraph/sweep welding beam', async ({
+  page,
+}) => {
+  const r = await page.evaluate(async () => {
+    const Display = await import('./js/display.js');
+    const { arrays, config } = await import('./js/state.js');
+    const core = {
+      id: 'dc_core',
+      x: 164,
+      y: 30,
+      size: 72,
+      bossType: 'craneCore',
+      bossId: 'dockcrane',
+      glowColor: '#e0a030',
+      open: false,
+      weld: 0,
+      weldX: 0,
+      weldDir: 1,
+    };
+    const arm = {
+      id: 'dc_arm_r',
+      x: 290,
+      y: 40,
+      size: 56,
+      bossType: 'craneArm',
+      bossId: 'dockcrane',
+      glowColor: '#e0a030',
+      weld: 0,
+    };
+    Display.create(core, 'boss');
+    Display.create(arm, 'boss');
+    arrays.bosses.push(core, arm);
+    const coreDot = core.el.querySelector('.kran-kern');
+    const laser = core.el.querySelector('.kran-laser');
+    coreDot.style.transition = 'none';
+    Display.drawWorld();
+
+    const closed = {
+      hasPortal: !!core.el.querySelector('.kran-portal'),
+      hasCraneClass: core.el.classList.contains('boss-kran'),
+      filter: getComputedStyle(core.el).filter,
+      coreFill: getComputedStyle(coreDot).fill,
+      laserDisplay: getComputedStyle(laser).display,
+      armFlipped: arm.el.innerHTML.includes('scale(-1 1)'),
+    };
+
+    core.open = true;
+    core.weld = 1;
+    core.weldX = 80;
+    core.weldDir = 1;
+    Display.drawWorld();
+    const telegraph = {
+      openClass: core.el.classList.contains('offen'),
+      coreFill: getComputedStyle(coreDot).fill,
+      telegraphClass: core.el.classList.contains('kran-telegraph'),
+      dirRight: core.el.classList.contains('kran-dir-rechts'),
+      laserLeft: laser.style.left,
+      laserTop: laser.style.top,
+      laserHeight: laser.style.height,
+      laserWidth: getComputedStyle(laser).width,
+    };
+
+    core.weld = 2;
+    core.weldX = 220;
+    Display.drawWorld();
+    const sweep = {
+      sweepClass: core.el.classList.contains('kran-schweiss'),
+      telegraphClass: core.el.classList.contains('kran-telegraph'),
+      laserLeft: laser.style.left,
+      laserWidth: getComputedStyle(laser).width,
+      expectedHeight: config.playfieldHeight - (core.y + core.size) + 'px',
+    };
+
+    Display.remove(core);
+    Display.remove(arm);
+    arrays.bosses.length = 0;
+    return { closed, telegraph, sweep };
+  });
+
+  expect(r.closed.hasPortal).toBe(true);
+  expect(r.closed.hasCraneClass).toBe(true);
+  expect(r.closed.filter).toBe('none');
+  expect(r.closed.laserDisplay).toBe('none');
+  expect(r.closed.armFlipped).toBe(true);
+  expect(r.telegraph.openClass).toBe(true);
+  expect(r.telegraph.coreFill).toBe('rgb(255, 242, 166)');
+  expect(r.telegraph.telegraphClass).toBe(true);
+  expect(r.telegraph.dirRight).toBe(true);
+  expect(r.telegraph.laserLeft).toBe('-84px');
+  expect(r.telegraph.laserTop).toBe('72px');
+  expect(r.telegraph.laserHeight).toBe(r.sweep.expectedHeight);
+  expect(r.telegraph.laserWidth).toBe('3px');
+  expect(r.sweep.sweepClass).toBe(true);
+  expect(r.sweep.telegraphClass).toBe(false);
+  expect(r.sweep.laserLeft).toBe('56px');
+  expect(r.sweep.laserWidth).toBe('14px');
+});
+
+test('Dock crane audio functions record bayOpen, weldCharge, weldBeam, and scrapThrow', async ({ page }) => {
+  const recorded = await page.evaluate(async () => {
+    const Audio = await import('./js/audio.js');
+    Audio.clearAudioHistory();
+    Audio.playBayOpen();
+    Audio.playWeldCharge();
+    Audio.playWeldBeam();
+    Audio.playScrapThrow();
+    return Audio.audioHistory.map(e => e.name);
+  });
+  expect(recorded).toEqual(['bayOpen', 'weldCharge', 'weldBeam', 'scrapThrow']);
+});
+
+test('Bot ignores closed crane core, targets open core, and dodges behind sweeping welding beam', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const Bot = await import('./js/bot.js');
+    const { state, arrays } = await import('./js/state.js');
+    arrays.bosses.length = 0;
+    arrays.enemies.length = 0;
+    arrays.asteroids.length = 0;
+
+    const p2 = state.p2;
+    p2.x = 185;
+    p2.y = 420;
+
+    const core = {
+      id: 'dc_bot',
+      x: 164,
+      y: 30,
+      size: 72,
+      hp: 200,
+      bossType: 'craneCore',
+      isIndestructible: true,
+      open: false,
+    };
+    arrays.bosses.push(core);
+    const closedTarget = Bot.findBestTarget(p2, { aimCorridor: 30 });
+
+    core.isIndestructible = false;
+    core.open = true;
+    const openTarget = Bot.findBestTarget(p2, { aimCorridor: 30 });
+    arrays.bosses.length = 0;
+
+    // Beam sweeping right (+1) approaching bot from the left -> bot dodges left (behind the beam)
+    const dodgeBehindRightSweep = Bot.dodgeWeldBeam(p2, { x: 150, warn: false, dir: 1 });
+    // Beam sweeping left (-1) approaching bot from the right -> bot dodges right (behind the beam)
+    const dodgeBehindLeftSweep = Bot.dodgeWeldBeam(p2, { x: 250, warn: false, dir: -1 });
+    // Beam already far behind bot -> no dodge needed
+    const safeBehind = Bot.dodgeWeldBeam(p2, { x: 40, warn: false, dir: -1 });
+
+    return { closedTarget, openTarget: openTarget?.isBoss, dodgeBehindRightSweep, dodgeBehindLeftSweep, safeBehind };
+  });
+
+  expect(r.closedTarget).toBeNull();
+  expect(r.openTarget).toBe(true);
+  expect(r.dodgeBehindRightSweep).toBeLessThan(0);
+  expect(r.dodgeBehindLeftSweep).toBeGreaterThan(0);
+  expect(r.safeBehind).toBe(0);
+});

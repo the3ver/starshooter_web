@@ -1,7 +1,7 @@
 // DOM backend of the display (see display.js): world objects are absolutely positioned elements in
 // #spielfeld, the model carries its element in obj.el. Only this module writes position, rotation,
 // opacity and state displays (shield, cracks, stun, tow beam ...) of the world objects into the DOM.
-import { arrays, dom, state, shipColors } from './state.js';
+import { arrays, config, dom, state, shipColors } from './state.js';
 import { MINE_SIZE, isSniper, hitRadius, radiusFactor, isFull, chargeShare, CHARGE_FROM } from './sniper.js';
 import {
   WAVE_SPEED,
@@ -92,11 +92,30 @@ function drawAsteroid(a) {
   }
 }
 
+// Dock crane enrage welding beam: vertical line from the boss bottom edge to the playfield floor at weldX
+function drawWeldBeam(b) {
+  b.el.classList.toggle('kran-telegraph', b.weld === 1);
+  b.el.classList.toggle('kran-schweiss', b.weld === 2);
+  b.el.classList.toggle('kran-dir-rechts', b.weldDir > 0);
+  b.el.classList.toggle('kran-dir-links', b.weldDir < 0);
+  const laser = b.el.querySelector('.kran-laser');
+  if (!laser) return;
+  if (b.weld > 0 && typeof b.weldX === 'number') {
+    const size = b.size || 56;
+    laser.style.left = b.weldX - b.x + 'px';
+    laser.style.top = size + 'px';
+    laser.style.height = Math.max(0, config.playfieldHeight - (b.y + size)) + 'px';
+    return;
+  }
+  laser.style.height = '0px';
+}
+
 function drawBoss(b) {
   setPosition(b);
   showStun(b);
   b.el.classList.toggle('repulsor-aktiv', !!b.repulsorActive);
   if (b.open !== undefined) b.el.classList.toggle('offen', !!b.open);
+  if (b.bossType === 'craneCore' || b.bossType === 'craneArm') drawWeldBeam(b);
 }
 
 function removeBeam(p) {
@@ -177,13 +196,9 @@ function drawLaser(l) {
   if (l.color) setColor(l, l.color);
 }
 
-// Enemy projectiles: parried by the Gleve (harmless) orange; turretShot switches class if set after create
+// Enemy projectiles: parried by the Gleve (harmless) orange
 function drawProjectile(o) {
   drawObject(o);
-  if (o.turretShot && !o.el.classList.contains('geschuetz-schuss')) {
-    o.el.classList.remove('feind-laser');
-    o.el.classList.add('geschuetz-schuss');
-  }
   if (o.harmless && !o.el.classList.contains('gleve-pariert')) {
     o.el.classList.add('gleve-pariert');
     setColor(o, SWEEP_PARRY_COLOR);
