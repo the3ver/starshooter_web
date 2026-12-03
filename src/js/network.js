@@ -923,6 +923,7 @@ export function serializeGameState() {
       ...(f.open !== undefined ? { open: !!f.open } : {}),
       ...(f.stunned > 0 ? { stunned: f.stunned } : {}),
       ...(f.reflectFlash > 0 ? { reflectFlash: f.reflectFlash } : {}),
+      ...(f.gateId ? { gateId: f.gateId, gate: f.gate || 0, side: f.side } : {}),
     })),
     asteroids: arrays.asteroids.map(a => ({
       id: a.id,
@@ -1007,6 +1008,7 @@ export function serializeGameState() {
       vx: fl.vx || 0,
       vy: fl.vy || 7,
       ...(fl.spore ? { spore: true } : {}),
+      ...(fl.turretShot ? { turretShot: true } : {}),
       ...harmlessFlag(fl),
     })),
     bossLaser: arrays.bossLaserArray.map(bl => ({
@@ -1342,6 +1344,7 @@ export function applyGameStateSnapshot(snapshot) {
             ...(typeof fData.rot === 'number' ? { rot: fData.rot } : {}),
             ...(fData.open !== undefined ? { open: !!fData.open } : {}),
             reflectFlash: fData.reflectFlash || 0,
+            ...(fData.gateId ? { gateId: fData.gateId, gate: fData.gate || 0, side: fData.side } : {}),
           },
           'enemy',
         );
@@ -1355,6 +1358,7 @@ export function applyGameStateSnapshot(snapshot) {
         if (typeof fData.rot === 'number') existing.rot = fData.rot;
         if (fData.open !== undefined) existing.open = !!fData.open;
         existing.reflectFlash = fData.reflectFlash || 0;
+        if (fData.gateId) existing.gate = fData.gate || 0;
         setInterpolationTarget(existing, fData.x, fData.y);
       }
       showStun(existing, fData);
@@ -1587,6 +1591,7 @@ export function applyGameStateSnapshot(snapshot) {
           vy: flData.vy,
           rot: flData.vx ? (Math.atan2(flData.vy || 7, flData.vx) * 180) / Math.PI - 90 : undefined,
           ...(flData.spore ? { spore: true, width: 10, height: 10 } : {}),
+          ...(flData.turretShot ? { turretShot: true } : {}),
         },
         'enemyLaser',
       );

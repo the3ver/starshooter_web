@@ -5,6 +5,7 @@ import * as Hack from './hack.js';
 import * as Display from './display.js';
 import * as Chain from './chain.js';
 import * as Growths from './growths.js';
+import * as Installations from './installations.js';
 import * as BioCreature from './bio-creatures.js';
 
 export function manageEnemySpawns() {
@@ -247,7 +248,7 @@ export function tickStun(z) {
 }
 
 // Patterns with their own attack logic: no generic enemy laser
-const OWN_FIRE_PATTERNS = new Set(['hacker', 'reflector']);
+const OWN_FIRE_PATTERNS = new Set(['hacker', 'reflector', ...Installations.KINDS]);
 
 export function updateEnemies() {
   for (let i = arrays.enemies.length - 1; i >= 0; i--) {
@@ -315,6 +316,8 @@ export function updateEnemies() {
       Chain.moveLink(f);
     } else if (Growths.isGrowth(f)) {
       Growths.update(f);
+    } else if (Installations.isInstallation(f)) {
+      Installations.update(f);
     } else if (BioCreature.isCreature(f)) {
       BioCreature.update(f);
     } else if (f.pattern === 'larva') {

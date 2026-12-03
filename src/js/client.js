@@ -8,6 +8,7 @@ import * as Gleve from './gleve.js';
 import * as Viper from './viper.js';
 import * as Sniper from './sniper.js';
 import * as Rock from './rock.js';
+import * as Installations from './installations.js';
 import { checkTheme } from './level.js';
 
 // Steering direction of the client (normalized joystick or keys, hacks applied)
@@ -226,6 +227,8 @@ export function clientStep() {
       state.p2.y = config.playfieldHeight - config.playerSize;
     // Prediction: push out of the rock like the host (the host reports damage)
     Rock.pushOut(state.p2);
+    // Prediction: magnets pull like on the host
+    Installations.pullShip(state.p2);
 
     state.p2.rotate = targetRotateP2;
     state.p2.rotation = targetRotateP2;

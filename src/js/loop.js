@@ -22,6 +22,7 @@ import { clientStep } from './client.js';
 import { checkPause } from './pause.js';
 import { levelStep, startBoss } from './level.js';
 import { updateRock } from './rock.js';
+import { pullAll as pullToMagnets } from './installations.js';
 import { updateShockwaves } from './shockwave.js';
 
 // Existing exports stay reachable via loop.js
@@ -155,6 +156,7 @@ function simulate() {
   // --- 9.3 SPAWNS & BOSS WARNING per level plan (level.js) ---
   levelStep();
   updateRock();
+  pullToMagnets();
 
   // --- 9.3 LEVEL TEXT TIMER & SCORE ---
   if (state.levelTextTimer > 0) {

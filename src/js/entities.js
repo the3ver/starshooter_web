@@ -348,21 +348,9 @@ export function createEnemyLaser(fx, fy, targetX = null, targetY = null) {
     }
     rot = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
   }
-  arrays.enemyLaserArray.push(
-    Display.create(
-      {
-        id: newId('fl'),
-        x: fx,
-        y: fy,
-        vx: vx,
-        vy: vy,
-        width: 4,
-        height: 15,
-        rot,
-      },
-      'enemyLaser',
-    ),
-  );
+  const laser = Display.create({ id: newId('fl'), x: fx, y: fy, vx, vy, width: 4, height: 15, rot }, 'enemyLaser');
+  arrays.enemyLaserArray.push(laser);
+  return laser;
 }
 
 // --- BOSS SCALING & LOOK ---

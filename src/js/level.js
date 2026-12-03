@@ -4,6 +4,7 @@ import * as Audio from './audio.js';
 import { manageEnemySpawns } from './opponents.js';
 import * as Rock from './rock.js';
 import * as Growths from './growths.js';
+import * as Installations from './installations.js';
 import * as Display from './display.js';
 import * as IslandBoss from './island-boss.js';
 import { manageBioSpawns } from './bio-creatures.js';
@@ -42,7 +43,7 @@ export function levelPlan(level) {
     theme: bio ? 'biozone' : scrapyard ? 'scrapyard' : 'standard',
     rock: bio || scrapyard,
     terrain: scrapyard ? 'girder' : 'rock', // section set of the rock walls (rock: true)
-    installations: bio ? 'bio' : null, // what grows on the rock edges
+    installations: bio ? 'bio' : scrapyard ? 'scrapyard' : null, // what grows on the rock edges
     // [fromFrame, cadence]: the last entry with fromFrame < frame applies
     asteroidsCadence: [
       [0, asteroidsStart * factor],
@@ -98,6 +99,7 @@ export function levelStep() {
     const supply = frame < plan.bossFrame - ROCK_RUNOUT;
     Rock.createSupply(supply, TERRAIN[plan.terrain]);
     if (supply && plan.installations === 'bio') Growths.regrow(frame);
+    if (supply && plan.installations === 'scrapyard') Installations.regrow(frame);
   }
 
   if (frame === plan.bossFrame && !state.bossWarningActive) {
