@@ -236,3 +236,17 @@ test('Sounds: scrap throw, bay opens, welding laser charges and fires', async ({
   });
   expect(r).toEqual(['scrapThrow', 'bayOpen', 'weldCharge', 'weldBeam']);
 });
+
+test('Arms are vulnerable after the entry, only the closed core stays armored', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const { Boss, parts, toFight } = window.__dk;
+    toFight();
+    Boss.updateBosses();
+    return parts().map(p => [p.bossType, p.isIndestructible]);
+  });
+  expect(r).toEqual([
+    ['craneArm', false],
+    ['craneCore', true],
+    ['craneArm', false],
+  ]);
+});

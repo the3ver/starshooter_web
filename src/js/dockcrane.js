@@ -61,7 +61,7 @@ function parts() {
 function partHp(kind) {
   const mult = isCoopMode() ? 1.4 : 1.0;
   const total = (400 + (state.level - 1) * 350) * mult * 1.2;
-  // Core a bit tougher than an arm (it is armored most of the time anyway)
+  // Core a bit weaker than an arm: it is armored most of the time and only open while the bay builds
   return Math.round(total * (kind === 'craneCore' ? 0.3 : 0.35));
 }
 
@@ -237,6 +237,7 @@ export function updatePart(p, stunned) {
     return;
   }
   p.y = p.targetY;
+  if (p.bossType === 'craneArm') p.isIndestructible = false; // only the closed core stays armored
   if (stunned) return;
   if (p.bossType === 'craneArm') updateArm(p);
   else updateCore(p);
