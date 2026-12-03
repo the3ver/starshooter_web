@@ -1088,6 +1088,41 @@ body {
   animation: feindSchildPulse 1s infinite alternate ease-in-out;
 }
 
+.reflector-shield {
+  filter: drop-shadow(0 0 4px #7fdbff);
+  transition:
+    opacity 0.12s,
+    stroke 0.1s,
+    filter 0.1s;
+  animation: reflectorShieldPulse 1.2s infinite alternate ease-in-out;
+}
+
+.feind-schiff.offen .reflector-shield {
+  opacity: 0.25;
+  stroke-dasharray: 4 4;
+  filter: none;
+  animation: none;
+}
+
+.feind-schiff.reflector-flash .reflector-shield {
+  stroke: #ffffff;
+  stroke-width: 4.5;
+  opacity: 1;
+  filter: drop-shadow(0 0 8px #ffffff) drop-shadow(0 0 14px #7fdbff);
+  animation: none;
+}
+
+@keyframes reflectorShieldPulse {
+  from {
+    opacity: 0.75;
+    filter: drop-shadow(0 0 3px #7fdbff);
+  }
+  to {
+    opacity: 1;
+    filter: drop-shadow(0 0 7px #7fdbff);
+  }
+}
+
 .krabbe-beine {
   animation: krabbeln 0.18s infinite alternate steps(2);
 }

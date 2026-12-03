@@ -40,6 +40,7 @@ function drawEnemy(f) {
   drawObject(f);
   showStun(f);
   if (f.open !== undefined) f.el.classList.toggle('offen', !!f.open);
+  if (f.pattern === 'reflector') f.el.classList.toggle('reflector-flash', f.reflectFlash > 0);
   if (f.shieldEl && !(f.shieldHp > 0)) {
     f.shieldEl.remove();
     f.shieldEl = null;

@@ -20,7 +20,7 @@ Das Projekt ist in modular gegliederte ES-Module strukturiert:
   - `client.js`: `clientStep()` für den Online-Client (lokale P2-Steuerung, Sterne, Partikel, Input senden).
   - `player.js`: I-Frames, Bewegung von P1/P2 inkl. Bot, Energie (liefert `laserActive`/`laserActiveP2`) und Schild-Regeneration.
   - `powerups.js`: Powerup-Bewegung, Einsammeln, Traktorstrahl-Schleppen und Powerup-Effekte (`applyPowerup`).
-  - `opponents.js`: Feind-Spawns, Hacker-Verhalten, Update & Kollision von Asteroiden, Feinden, Feind-Lasern und Hack-Projektilen.
+  - `opponents.js`: Feind-Spawns, Hacker-Verhalten, Prisma (`reflector`: kristalliner Frontschild ±50° um `rot`, klappt nach 3er-Fächer kurz per `open` auf, spiegelt Spieler-Laser mit `reflectFlash` + `Audio.playReflect()`), Update & Kollision von Asteroiden, Feinden, Feind-Lasern und Hack-Projektilen.
   - `boss.js`: Boss-Logik (Bewegung, Angriffe, Boss-Hacks), Boss-Laser, Boss-Bomben und Boss-Raketen.
   - `weapons.js`: Spielerwaffen (Autolaser, Hitscan, Laser, Raketen, Bomben) samt Treffer-Logik; Auto-/Hitscan-Strahl als `state.autolaserBeam`/`state.hitscanBeam` (`{ x, y, length, angle }` bzw. null).
   - `gleve.js`: Schiff Gleve-MR: Laser-Sweep als Hauptwaffe (`controlSweep`/`startSweep`/`updateSweep`, Parade von Feind-/Boss-Lasern und Hack-Projektilen), Dash als Zweitwaffe (`updateGleve`, Abprall an Bossen/Magma, Unverwundbarkeit) sowie die Online-Client-Teile (`predictDash`, `applySnapshot`, `showGleveStatus`).
