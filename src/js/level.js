@@ -8,6 +8,7 @@ import * as Installations from './installations.js';
 import * as Display from './display.js';
 import * as IslandBoss from './island-boss.js';
 import { manageBioSpawns } from './bio-creatures.js';
+import { manageScrapyardSpawns } from './scrapyard-spawns.js';
 
 // Flow of a level: asteroid cadence in three phases, enemies from enemyStart on at cadence enemyRate,
 // boss warning at bossFrame. levelPlan(level) returns the values; new level kinds get their plan here.
@@ -25,7 +26,7 @@ export function isScrapyardLevel(level) {
 }
 
 // Opponent spawner per level kind (plan field spawner)
-const SPAWNER = { standard: manageEnemySpawns, bio: manageBioSpawns };
+const SPAWNER = { standard: manageEnemySpawns, bio: manageBioSpawns, scrapyard: manageScrapyardSpawns };
 // Section sets of the rock walls per terrain (plan field terrain)
 const TERRAIN = { rock: Rock.SECTIONS, girder: Rock.GIRDER_SECTIONS };
 
@@ -50,11 +51,11 @@ export function levelPlan(level) {
       [1200, asteroidsMiddle * factor],
       [2400, Math.max(20, asteroidsMiddle - 20) * factor],
     ],
-    enemyStart: bio ? BIO_ENEMY_START : Math.max(600, 1200 - tier * 100),
+    enemyStart: bio || scrapyard ? BIO_ENEMY_START : Math.max(600, 1200 - tier * 100),
     enemyRate: Math.max(120, 300 - tier * 30),
     bossFrame: LEVEL_DURATION,
     boss: isRockLevel(level) ? 'island' : 'standard',
-    spawner: bio ? 'bio' : 'standard',
+    spawner: bio ? 'bio' : scrapyard ? 'scrapyard' : 'standard',
   };
 }
 

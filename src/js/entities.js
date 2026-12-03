@@ -187,6 +187,11 @@ export function getEnemyColor(pattern = 'normal') {
   if (pattern === 'ballChain') return '#9b6ad0';
   if (pattern === 'crab') return '#d0532a';
   if (pattern === 'tentacler') return '#b06ad8';
+  if (pattern === 'turret') return '#d08a2a';
+  if (pattern === 'gate') return '#ff4040';
+  if (pattern === 'magnet') return '#5a8fd0';
+  if (pattern === 'drone') return '#c8d040';
+  if (pattern === 'tug') return '#e0a030';
   return '#9b59b6';
 }
 

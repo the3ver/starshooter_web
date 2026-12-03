@@ -63,8 +63,8 @@ test('Level rhythm: scrapyard in 5, 9, 13; rock levels stay the even ones from 4
     '12:biozone',
     '13:scrapyard',
   ]);
-  // Scrapyard: girder walls, own installations instead of bio growths, opponents and boss still standard (M3/M4)
-  expect(r[4].slice(2)).toEqual([true, 'girder', 'scrapyard', 'standard', 'standard']);
+  // Scrapyard: girder walls, own installations and opponents, boss still standard (M4)
+  expect(r[4].slice(2)).toEqual([true, 'girder', 'scrapyard', 'scrapyard', 'standard']);
   expect(r[3].slice(2)).toEqual([true, 'rock', 'bio', 'bio', 'island']);
 });
 
