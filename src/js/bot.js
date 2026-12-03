@@ -6,6 +6,7 @@ import * as Hack from './hack.js';
 import * as Rock from './rock.js';
 import * as Opponents from './opponents.js';
 import * as Installations from './installations.js';
+import * as DockCrane from './dockcrane.js';
 
 // --- Bot-Schwierigkeitsstufen ---
 const BOT_DIFFICULTY = {
@@ -787,8 +788,9 @@ export function updateBot() {
   const g = config.playerSize;
   const pull = Installations.magnetPullAt(p2.x + g / 2, p2.y + g / 2);
   const beamDodgeY = dodgeGateBeams(p2, Installations.activeBeams());
+  const weldDodgeX = dodgeWeldBeam(p2, DockCrane.weldBeam());
 
-  p2.x += (lastDecision.moveX + dodgeRock(p2) + steerFromMagnet(pull)) * speed;
+  p2.x += (lastDecision.moveX + dodgeRock(p2) + steerFromMagnet(pull) + weldDodgeX) * speed;
   p2.y += (lastDecision.moveY + beamDodgeY) * speed;
 
   // Bounds-Clamping

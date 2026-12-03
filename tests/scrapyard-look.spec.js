@@ -683,7 +683,41 @@ test('Bot ignores closed crane core, targets open core, and dodges behind sweepi
     // Beam already far behind bot -> no dodge needed
     const safeBehind = Bot.dodgeWeldBeam(p2, { x: 40, warn: false, dir: -1 });
 
-    return { closedTarget, openTarget: openTarget?.isBoss, dodgeBehindRightSweep, dodgeBehindLeftSweep, safeBehind };
+    // Integrated updateBot() check against live DockCrane.weldBeam()
+    state.gameRunning = true;
+    state.gameMode = 'coop';
+    state.p2IsBot = true;
+    state.p2BotDifficulty = 'hard';
+    p2.selectedShipModel = 'viper';
+    p2.x = 185;
+    p2.y = 420;
+    arrays.bosses.push({
+      id: 'dc_live',
+      x: 164,
+      y: 30,
+      size: 72,
+      hp: 100,
+      bossId: 'dockcrane',
+      bossType: 'craneCore',
+      isIndestructible: false,
+      open: true,
+      weld: 2,
+      weldX: 170,
+      weldDir: 1,
+    });
+    const beforeX = p2.x;
+    Bot.updateBot();
+    const liveWeldDx = p2.x - beforeX;
+    arrays.bosses.length = 0;
+
+    return {
+      closedTarget,
+      openTarget: openTarget?.isBoss,
+      dodgeBehindRightSweep,
+      dodgeBehindLeftSweep,
+      safeBehind,
+      liveWeldDx,
+    };
   });
 
   expect(r.closedTarget).toBeNull();
@@ -691,4 +725,5 @@ test('Bot ignores closed crane core, targets open core, and dodges behind sweepi
   expect(r.dodgeBehindRightSweep).toBeLessThan(0);
   expect(r.dodgeBehindLeftSweep).toBeGreaterThan(0);
   expect(r.safeBehind).toBe(0);
+  expect(r.liveWeldDx).toBeLessThan(0);
 });
