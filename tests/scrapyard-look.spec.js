@@ -192,3 +192,179 @@ test('Bot dodges stepped girder walls and cross-struts without hitting the corri
   expect(r.minMarginLeft).toBeGreaterThanOrEqual(0);
   expect(r.minMarginRight).toBeGreaterThanOrEqual(0);
 });
+
+test('Turret visor glows on open and turretShot laser uses geschuetz-schuss class', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const Display = await import('./js/display.js');
+    const { arrays } = await import('./js/state.js');
+    const turret = { id: 't1', x: 60, y: 120, size: 30, pattern: 'turret', rot: -45, open: false };
+    Display.create(turret, 'enemy');
+    arrays.enemies.push(turret);
+    const visor = turret.el.querySelector('.geschuetz-visier');
+    visor.style.transition = 'none';
+    Display.drawWorld();
+    const idleFill = getComputedStyle(visor).fill;
+
+    turret.open = true;
+    Display.drawWorld();
+    const aimFill = getComputedStyle(visor).fill;
+    const transform = turret.el.style.transform;
+
+    const bolt = { id: 'tl1', x: 80, y: 150, vx: 0, vy: 5, turretShot: true };
+    Display.create(bolt, 'enemyLaser');
+    const boltClasses = [...bolt.el.classList];
+
+    Display.remove(turret);
+    Display.remove(bolt);
+    arrays.enemies.length = 0;
+    return { idleFill, aimFill, transform, boltClasses };
+  });
+
+  expect(r.idleFill).not.toBe(r.aimFill);
+  expect(r.aimFill).toBe('rgb(255, 224, 102)');
+  expect(r.transform).toBe('rotate(-45deg)');
+  expect(r.boltClasses).toContain('geschuetz-schuss');
+  expect(r.boltClasses).not.toContain('feind-laser');
+});
+
+test('Laser gate draws warning and active beam from left emitter to partner and clears when partner dies', async ({
+  page,
+}) => {
+  const r = await page.evaluate(async () => {
+    const Display = await import('./js/display.js');
+    const { arrays } = await import('./js/state.js');
+    const left = { id: 'gl1', x: 40, y: 160, size: 26, pattern: 'gate', rot: -90, gateId: 'g1', gate: 0 };
+    const right = { id: 'gr1', x: 320, y: 160, size: 26, pattern: 'gate', rot: 90, gateId: 'g1', gate: 0 };
+    Display.create(left, 'enemy');
+    Display.create(right, 'enemy');
+    arrays.enemies.push(left, right);
+    Display.drawWorld();
+
+    const beamL = left.el.querySelector('.gate-strahl');
+    const beamR = right.el.querySelector('.gate-strahl');
+    const off = {
+      heightL: beamL.style.height,
+      displayL: getComputedStyle(beamL).display,
+      warn: left.el.classList.contains('gate-warn'),
+      on: left.el.classList.contains('gate-an'),
+    };
+
+    left.gate = 1;
+    right.gate = 1;
+    Display.drawWorld();
+    const warn = {
+      heightL: beamL.style.height,
+      heightR: beamR.style.height,
+      displayL: getComputedStyle(beamL).display,
+      warnL: left.el.classList.contains('gate-warn'),
+      warnR: right.el.classList.contains('gate-warn'),
+    };
+
+    left.gate = 2;
+    right.gate = 2;
+    Display.drawWorld();
+    const active = {
+      heightL: beamL.style.height,
+      onL: left.el.classList.contains('gate-an'),
+      warnL: left.el.classList.contains('gate-warn'),
+    };
+
+    // Removing the partner must immediately collapse the beam
+    arrays.enemies.splice(arrays.enemies.indexOf(right), 1);
+    Display.remove(right);
+    Display.drawWorld();
+    const partnerGoneHeight = beamL.style.height;
+
+    Display.remove(left);
+    arrays.enemies.length = 0;
+    return { off, warn, active, partnerGoneHeight };
+  });
+
+  expect(r.off).toEqual({ heightL: '0px', displayL: 'none', warn: false, on: false });
+  expect(r.warn).toEqual({ heightL: '280px', heightR: '0px', displayL: 'block', warnL: true, warnR: true });
+  expect(r.active).toEqual({ heightL: '280px', onL: true, warnL: false });
+  expect(r.partnerGoneHeight).toBe('0px');
+});
+
+test('Magnet toggles field lines visibility via offen class', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const Display = await import('./js/display.js');
+    const { arrays } = await import('./js/state.js');
+    const mag = { id: 'm1', x: 50, y: 200, size: 32, pattern: 'magnet', rot: -90, open: false };
+    Display.create(mag, 'enemy');
+    arrays.enemies.push(mag);
+    const field = mag.el.querySelector('.magnet-feld');
+    field.style.transition = 'none';
+    field.style.animation = 'none';
+    Display.drawWorld();
+    const offOpacity = Number(getComputedStyle(field).opacity);
+
+    mag.open = true;
+    Display.drawWorld();
+    const onOpacity = Number(getComputedStyle(field).opacity);
+
+    Display.remove(mag);
+    arrays.enemies.length = 0;
+    return { offOpacity, onOpacity };
+  });
+
+  expect(r.offOpacity).toBe(0);
+  expect(r.onOpacity).toBeGreaterThan(0.5);
+});
+
+test('Scrapyard installation audio functions record their sound events', async ({ page }) => {
+  const recorded = await page.evaluate(async () => {
+    const Audio = await import('./js/audio.js');
+    Audio.clearAudioHistory();
+    Audio.playTurretCharge();
+    Audio.playGateWarn();
+    Audio.playGateOn();
+    Audio.playMagnetHum();
+    return Audio.audioHistory.map(e => e.name);
+  });
+  expect(recorded).toEqual(['turretCharge', 'gateWarn', 'gateOn', 'magnetHum']);
+});
+
+test('Bot prioritizes magnets, counter-steers magnetic pull, and dodges laser gate beams', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const Bot = await import('./js/bot.js');
+    const { state, arrays } = await import('./js/state.js');
+    arrays.enemies.length = 0;
+    arrays.bosses.length = 0;
+    arrays.asteroids.length = 0;
+
+    const p2 = state.p2;
+    p2.x = 185;
+    p2.y = 400;
+
+    // Closer normal enemy vs slightly farther magnet: magnet must win priority
+    const normal = { id: 'e_norm', x: 185, y: 250, size: 30, pattern: 'normal' };
+    const magnet = { id: 'e_mag', x: 185, y: 160, size: 32, pattern: 'magnet' };
+    arrays.enemies.push(normal, magnet);
+    const target = Bot.findBestTarget(p2, { aimCorridor: 30 });
+    arrays.enemies.length = 0;
+
+    const steerRightPull = Bot.steerFromMagnet(1.2);
+    const steerLeftPull = Bot.steerFromMagnet(-1.2);
+    const steerNone = Bot.steerFromMagnet(0);
+
+    const dodgeAbove = Bot.dodgeGateBeams(p2, [{ y: 385, left: 60, right: 340, warn: false }]);
+    const dodgeOutside = Bot.dodgeGateBeams(p2, [{ y: 385, left: 260, right: 360, warn: false }]);
+
+    return {
+      targetId: target?.enemy?.id,
+      steerRightPull,
+      steerLeftPull,
+      steerNone,
+      dodgeAbove,
+      dodgeOutside,
+    };
+  });
+
+  expect(r.targetId).toBe('e_mag');
+  expect(r.steerRightPull).toBeLessThan(0);
+  expect(r.steerLeftPull).toBeGreaterThan(0);
+  expect(r.steerNone).toBe(0);
+  expect(r.dodgeAbove).toBeGreaterThan(0);
+  expect(r.dodgeOutside).toBe(0);
+});

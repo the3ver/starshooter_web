@@ -132,6 +132,48 @@ const BIO_SVG = {
     </svg>`,
 };
 
+// Scrapyard installations (forward = down, base on girder = top):
+// turret (double barrel, glowing visor on .offen), laser gate emitter (with beam child drawn on left emitter),
+// electromagnet (coils and pulsing field lines on .offen)
+const INSTALLATION_SVG = {
+  turret: () => `
+    <svg viewBox="0 0 30 30" style="position: absolute; width: 100%; height: 100%; overflow: visible;">
+      <polygon points="8,2 22,2 28,9 26,20 19,24 11,24 4,20 2,9" fill="#3a4958" stroke="#182028" stroke-width="1.4"/>
+      <rect x="9" y="18" width="4" height="13" rx="1" fill="#7d8e9e" stroke="#182028" stroke-width="1"/>
+      <rect x="17" y="18" width="4" height="13" rx="1" fill="#7d8e9e" stroke="#182028" stroke-width="1"/>
+      <rect x="8.5" y="27" width="5" height="2.5" fill="#d08a2a"/>
+      <rect x="16.5" y="27" width="5" height="2.5" fill="#d08a2a"/>
+      <circle cx="15" cy="13" r="6.5" fill="#26313d" stroke="#5a7086" stroke-width="1.2"/>
+      <circle class="geschuetz-visier" cx="15" cy="13" r="3.6" fill="#8a4a12"/>
+      <circle cx="6.5" cy="7.5" r="1.1" fill="#7d8e9e"/>
+      <circle cx="23.5" cy="7.5" r="1.1" fill="#7d8e9e"/>
+    </svg>`,
+  gate: () => `
+    <div class="gate-strahl"></div>
+    <svg viewBox="0 0 26 26" style="position: absolute; width: 100%; height: 100%; overflow: visible; z-index: 2;">
+      <rect x="4" y="0" width="18" height="10" rx="2" fill="#3a4958" stroke="#182028" stroke-width="1.3"/>
+      <path d="M5 9 L9 22 L12 22 L10 10 Z M21 9 L17 22 L14 22 L16 10 Z" fill="#64788c" stroke="#182028" stroke-width="1"/>
+      <rect x="6" y="2" width="14" height="3" fill="#e0a81e"/>
+      <circle class="gate-kern" cx="13" cy="13" r="4" fill="#6b1d1d" stroke="#182028" stroke-width="1"/>
+    </svg>`,
+  magnet: () => `
+    <svg viewBox="0 0 32 32" style="position: absolute; width: 100%; height: 100%; overflow: visible;">
+      <g class="magnet-feld" fill="none" stroke="#7ec8ff" stroke-width="1.6" stroke-linecap="round">
+        <path d="M8 29 Q16 37 24 29"/>
+        <path d="M4 33 Q16 44 28 33" stroke-dasharray="4 3"/>
+        <path d="M1 38 Q16 51 31 38" stroke-dasharray="3 4"/>
+      </g>
+      <rect x="5" y="1" width="22" height="11" rx="2" fill="#324150" stroke="#182028" stroke-width="1.4"/>
+      <path d="M7 11 V23 Q7 27 11 27 H13 V17 H19 V27 H21 Q25 27 25 23 V11 Z" fill="#5a8fd0" stroke="#182028" stroke-width="1.3"/>
+      <line x1="7" y1="15" x2="13" y2="15" stroke="#2c4d75" stroke-width="1.4"/>
+      <line x1="7" y1="19" x2="13" y2="19" stroke="#2c4d75" stroke-width="1.4"/>
+      <line x1="19" y1="15" x2="25" y2="15" stroke="#2c4d75" stroke-width="1.4"/>
+      <line x1="19" y1="19" x2="25" y2="19" stroke="#2c4d75" stroke-width="1.4"/>
+      <rect x="7" y="23" width="6" height="4" fill="#d94a38"/>
+      <rect x="19" y="23" width="6" height="4" fill="#3a8ee6"/>
+    </svg>`,
+};
+
 function getEnemySvgHtml(pattern = 'normal', hasShield = false, size = 30) {
   let shieldHtml = hasShield ? '<div class="feind-schild"></div>' : '';
   if (pattern === 'chain') return getChainSvgHtml(size >= 26);
@@ -139,6 +181,7 @@ function getEnemySvgHtml(pattern = 'normal', hasShield = false, size = 30) {
   if (pattern === 'ballChain') return BIO_SVG.ballChain(size >= 26, size === 24);
   if (pattern === 'crab' || pattern === 'tentacler') return BIO_SVG[pattern]();
   if (GROWTH_SVG[pattern]) return GROWTH_SVG[pattern]();
+  if (INSTALLATION_SVG[pattern]) return INSTALLATION_SVG[pattern]();
 
   if (pattern === 'normal' || pattern === 'clingOn') {
     return `
@@ -923,10 +966,10 @@ export const CREATOR = {
   laser: laserElement,
   missile: missileElement,
   bomb: bombElement,
-  // Spore (growth): round, glowing ball instead of a laser stroke
+  // Spore (growth): round, glowing ball; turretShot (scrapyard): heavy orange bolt
   enemyLaser: l => {
     const el = document.createElement('div');
-    el.classList.add(l.spore ? 'spore' : 'feind-laser');
+    el.classList.add(l.spore ? 'spore' : l.turretShot ? 'geschuetz-schuss' : 'feind-laser');
     return el;
   },
   bossLaser: classesElement('boss-laser'),

@@ -175,9 +175,12 @@ export function findBestTarget(p2, diff) {
     const fx = enemy.x + half;
     const fy = enemy.y + half;
     const dSq = distanceSq(cx, p2.y, fx, fy);
-    if (fy < p2.y && dSq < bestDSq) {
+    // Prioritize magnets so the bot destroys pulling hazards quickly
+    const weight = enemy.pattern === 'magnet' ? 0.25 : 1;
+    const score = dSq * weight;
+    if (fy < p2.y && score < bestDSq) {
       bestTarget = { x: fx, y: fy, dSq, isBoss: false, enemy };
-      bestDSq = dSq;
+      bestDSq = score;
     }
   }
   if (bestTarget) return bestTarget;
@@ -688,6 +691,28 @@ function checkViperRoll(p2, danger) {
   const right = sidesFreedom(p2, 1, cx, cy);
   if (left === right) p2.botRollRequest = danger.x > cx ? -1 : 1;
   else p2.botRollRequest = left > right ? -1 : 1;
+}
+
+// Scrapyard magnet: actively counter-steer away from horizontal magnetic pull
+export function steerFromMagnet(pull) {
+  if (!pull) return 0;
+  return pull > 0 ? -0.9 : 0.9;
+}
+
+// Scrapyard laser gate: dodge vertically away from active or warning horizontal beams
+export function dodgeGateBeams(p2, beams) {
+  if (!beams || !beams.length) return 0;
+  const g = config.playerSize;
+  const cy = p2.y + g / 2;
+  for (const b of beams) {
+    if (p2.x + g <= b.left || p2.x >= b.right) continue;
+    const dy = cy - b.y; // > 0 means beam is above the bot (scrolling down towards it)
+    if (dy >= -18 && dy < 70) {
+      return p2.y < config.playfieldHeight - g - 20 ? 1.2 : -1.2;
+    }
+    if (dy < -18 && dy > -45) return -1.2;
+  }
+  return 0;
 }
 
 // Rock: keep distance from walls and islands. Also checked a bit above the ship because the rock
