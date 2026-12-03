@@ -14,7 +14,7 @@ Rhythmus: `isScrapyardLevel(level)` = `level >= 5 && level % 4 === 1`, also Leve
 - `src/js/rock.js`: Segmente mit Profilpunkten, `SECTIONS`, `createSupply`, `freeRange`, `minimumCorridor`, `pushOut`, `hoverInCorridor`, Online-Profiltext (`profileAsText`, `networkList`, `sync`).
 - `src/js/growths.js`: Installationen an Felskanten (Muster `bloom`/`funnel`/`capsule`, Feld `side`, `open`).
 - `src/js/bio-creatures.js`: eigener Spawner `manageBioSpawns` mit Gewichten `BIO_MIX`.
-- `src/js/island-boss.js`: Boss aus mehreren Teilen (`bossId`, `isLastBossPart`, `bossPartDestroyed`), Enrage beim letzten Teil.
+- `src/js/island-boss.js`: Boss aus mehreren Teilen (`bossId`), Enrage beim letzten Teil. Die Auswertung `isLastBossPart` und `bossPartDestroyed` steht in `src/js/utils.js` (nicht exportiert, aus `destroyTarget`).
 - `docs/architektur.md`, `docs/anzeige-schicht.md`, `docs/multiplayer.md`, `docs/review.md` (R1 bis R11).
 
 ## 3. Inhalte
@@ -43,7 +43,7 @@ Gestrichen nach Abstimmung: `hangar` (Dopplung zur Montagebucht des Bosses und z
 | `drone` | Bergungsdrohnen-Schwarm aus 5 bis 6 Drohnen. Deterministische Keil- oder Sinus-Formation um einen Schwarm-Anker (kein Boid-System: O(n²), schwer testbar). Stürzt sich nach kurzer Zeit auf den nächsten Spieler (Kamikaze), wenig HP. Gutes Ziel für Bombe, Gleve-Sweep und Schockwelle. |
 | `tug` | Schlepper zieht einen Schrottcontainer quer durchs Bild. Der Container ist ein Hindernis (Kollision wie Asteroid). Schlepper zerstört: Container löst sich und treibt als Hindernis weiter. Keine dünne Seil-Hitbox (Touch). |
 
-Klassische Jäger, Formationen, Hacker und Prisma kommen in der Schrottwerft nicht vor, Asteroiden seltener (wie in der Biozone). Gestrichen nach Abstimmung: `minelayer` (Dopplung zu den Spectre-Minen und Boss-Bomben).
+Klassische Jäger, Formationen, Hacker und Prisma kommen in der Schrottwerft nicht vor, Asteroiden seltener wie in der Biozone. Der Faktor in `levelPlan` hängt heute an `isRockLevel` und muss für die Schrottwerft eigens gesetzt werden (M1). Gestrichen nach Abstimmung: `minelayer` (Dopplung zu den Spectre-Minen und Boss-Bomben).
 
 ### 3.4 Boss: Dockkran (`levelPlan.boss === 'dockcrane'`)
 
@@ -71,7 +71,7 @@ Je Stufe zwei Worktrees: Claude baut Logik, Netz und Logiktests; Gemini baut Opt
 
 | Stufe | Claude | Gemini |
 |---|---|---|
-| M1 Gelände und Thema | `isScrapyardLevel`, `levelPlan` (`theme: 'scrapyard'`; `spawner` und `boss` bleiben `'standard'` bis M3 bzw. M4, damit M1 allein releasbar ist), Segment-Stil und Träger-`SECTIONS` in `rock.js`, Online-Profiltext um den Stil erweitern | Thema-CSS `#spielfeld.thema-scrapyard`, Träger-Zeichnung, Warnstreifen und Positionslichter, Bot-Check auf Trägern |
+| M1 Gelände und Thema | `isScrapyardLevel`, `levelPlan` (`theme: 'scrapyard'`; `spawner` und `boss` bleiben `'standard'` bis M3 bzw. M4, damit M1 allein releasbar ist), Segment-Stil und Träger-`SECTIONS` in `rock.js`, Online-Profiltext um den Stil erweitern; `rock: true`, aber `Growths.regrow` (Rock-Zweig in `levelStep`) nur in der Biozone, z. B. über ein Plan-Feld `installations: 'bio' \| 'scrapyard' \| null`; Asteroiden-Faktor für die Schrottwerft | Thema-CSS `#spielfeld.thema-scrapyard`, Träger-Zeichnung, Warnstreifen und Positionslichter, Bot-Check auf Trägern |
 | M2 Installationen | `turret`, `laserGate`, `magnet` (Platzierung an Kanten, Takt, Treffer, Magnet-Zug, Client-Vorhersage) | SVGs, Warnblinken, Strahl-Optik, Sounds, Bot-Regeln, Optik- und Bot-Tests |
 | M3 Gegner | `manageScrapyardSpawns` mit Gewichten, Drohnen-Schwarm, Schlepper und Container | SVGs, Schwarm- und Container-Optik, Sounds, Bot, Tests |
 | M4 Boss Dockkran | Mehrteiliger Boss, Montagebucht (`open`), Schrottwurf, Schweißlaser-Enrage mit Telegraph, Online-Sync | Boss-Optik, Fegestrahl und Telegraph-Linie, Sounds, Doku und Changelog-Text |
