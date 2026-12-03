@@ -1,6 +1,16 @@
-export const GAME_VERSION = '1.15.35';
+export const GAME_VERSION = '1.15.36';
 
 export const changelogData = {
+  '1.15.36': {
+    version: '1.15.36',
+    intro: 'Hey, es ist jetzt Version 1.15.36 rausgekommen, folgendes wurde aktualisiert:',
+    highlights: [
+      'Neuer Leveltyp Schrottwerft ab Level 5 (dann jedes vierte Level): Zwischen scrollenden Stahlträgern warten Geschütztürme, Laserzäune und Magnetkräne sowie Drohnenschwärme und Containerschlepper.',
+      'Am Ende jedes Werftlevels stellt sich der mehrteilige Dockkran mit Montagebucht und Schweißlaser in den Weg. Die Bucht ist nur offen verwundbar, während sie Drohnen baut.',
+      'Der Spectre-Bot trifft kleine Bossteile jetzt zuverlässig.',
+      'Online-Spiele gehen nur mit Version 1.15.36 auf beiden Seiten.',
+    ],
+  },
   '1.15.35': {
     version: '1.15.35',
     intro: 'Hey, es ist jetzt Version 1.15.35 rausgekommen, folgendes wurde aktualisiert:',
