@@ -72,8 +72,8 @@ test('Shield geometry: +-50 degrees around the facing direction, open or other p
     const out = {
       below: covers(0, 1),
       above: covers(0, -1),
-      edge50: covers(...deg(50)),
-      side60: covers(...deg(60)),
+      inside: covers(...deg(49.5)),
+      outside: covers(...deg(50.5)),
     };
     f.rot = 90; // shield points left
     out.leftAt90 = covers(-1, 0);
@@ -88,8 +88,8 @@ test('Shield geometry: +-50 degrees around the facing direction, open or other p
   expect(r).toEqual({
     below: true,
     above: false,
-    edge50: true,
-    side60: false,
+    inside: true,
+    outside: false,
     leftAt90: true,
     belowAt90: false,
     open: false,
@@ -233,4 +233,52 @@ test('Autolaser on the closed shield: no damage, a reflected shot instead', asyn
   `,
   );
   expect(r).toEqual({ hp: 40, reflected: 1 });
+});
+
+test('Co-op: a P2 laser flies back at P2 and hits only P2', async ({ page }) => {
+  const r = await run(
+    page,
+    `
+    state.gameMode = 'coop';
+    state.x = 40; // P1 far to the left, out of the way
+    const p2 = state.p2;
+    p2.isDead = false;
+    p2.x = 185;
+    p2.y = 500;
+    p2.invulnerableTimer = 0;
+    const l = shootLaser(198, 140);
+    l.owner = 'p2';
+    Weapons.updateWeapons(false, false);
+    const reflected = !!l.prismReflected;
+    let steps = 0;
+    while (arrays.laserArray.includes(l) && steps < 120) {
+      Weapons.updateWeapons(false, false);
+      steps++;
+    }
+    return { reflected, p2Hit: p2.invulnerableTimer > 0, p1Hit: state.invulnerableTimer > 0, hp: f.hp };
+  `,
+  );
+  expect(r).toEqual({ reflected: true, p2Hit: true, p1Hit: false, hp: 40 });
+});
+
+test('Online: the reflect sound of a P2 laser goes as an event to the client, not to the host speaker', async ({
+  page,
+}) => {
+  const r = await run(
+    page,
+    `
+    const Audio = await import('./js/audio.js');
+    const Network = await import('./js/network.js');
+    state.gameMode = 'online';
+    state.network.lastSentEvent = null;
+    Audio.clearAudioHistory();
+    shootLaser(198, 140).owner = 'p2';
+    Weapons.updateWeapons(false, false);
+    const host = { event: state.network.lastSentEvent, sounds: Audio.audioHistory.map(e => e.name) };
+    Audio.clearAudioHistory();
+    Network.handleNetworkEvent({ type: 'reflect' });
+    return { host, client: Audio.audioHistory.map(e => e.name) };
+  `,
+  );
+  expect(r).toEqual({ host: { event: { type: 'reflect' }, sounds: [] }, client: ['reflect'] });
 });

@@ -675,6 +675,8 @@ export function handleNetworkEvent(data, peerId = null) {
       Display.drawPlayer();
       Display.flashPlayfield(data.shield ? 'rgba(52, 152, 219, 0.3)' : '#900', 150);
     }
+    // Own laser thrown back by a Prisma (sent by the host only to the shooter)
+    if (data.type === 'reflect') Audio.playReflect();
     if (data.type === 'powerup_collected' && data.target === 'p2') {
       Display.flashPlayfield(data.color || '#f1c40f', 100);
     }

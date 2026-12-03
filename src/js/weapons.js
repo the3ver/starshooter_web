@@ -401,7 +401,9 @@ function reflectLaser(l, f) {
   l.pierce = false;
   markDeflected(l, f, Entities.getEnemyColor('reflector'));
   f.reflectFlash = Opponents.REFLECTOR_FLASH;
-  Audio.playReflect();
+  // The sound concerns only the shooter: online the P2 shooter hears it on its own client
+  if (l.owner === 'p2' && state.gameMode === 'online') Network.sendNetworkEvent({ type: 'reflect' });
+  else Audio.playReflect();
 }
 
 // Beam (autolaser, hitscan) of P1 on the closed Prisma shield: no damage, a shot back every BEAM_REFLECT_INTERVAL steps
