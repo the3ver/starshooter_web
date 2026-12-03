@@ -351,6 +351,25 @@ test('Bot prioritizes magnets, counter-steers magnetic pull, and dodges laser ga
     const dodgeAbove = Bot.dodgeGateBeams(p2, [{ y: 385, left: 60, right: 340, warn: false }]);
     const dodgeOutside = Bot.dodgeGateBeams(p2, [{ y: 385, left: 260, right: 360, warn: false }]);
 
+    // Integrated updateBot() check against live Installations.magnetPullAt() and activeBeams()
+    state.gameRunning = true;
+    state.gameMode = 'coop';
+    state.p2IsBot = true;
+    state.p2BotDifficulty = 'hard';
+    p2.selectedShipModel = 'viper';
+    p2.x = 200;
+    p2.y = 400;
+    const pullingMagnet = { id: 'm_live', x: 350, y: 390, size: 32, pattern: 'magnet', open: true };
+    const gateL = { id: 'gl_live', x: 40, y: 365, size: 26, pattern: 'gate', side: 'l', gateId: 'g_live', gate: 2 };
+    const gateR = { id: 'gr_live', x: 340, y: 365, size: 26, pattern: 'gate', side: 'r', gateId: 'g_live', gate: 2 };
+    arrays.enemies.push(pullingMagnet, gateL, gateR);
+    const startX = p2.x;
+    const startY = p2.y;
+    Bot.updateBot();
+    const dxLive = p2.x - startX;
+    const dyLive = p2.y - startY;
+    arrays.enemies.length = 0;
+
     return {
       targetId: target?.enemy?.id,
       steerRightPull,
@@ -358,6 +377,8 @@ test('Bot prioritizes magnets, counter-steers magnetic pull, and dodges laser ga
       steerNone,
       dodgeAbove,
       dodgeOutside,
+      dxLive,
+      dyLive,
     };
   });
 
@@ -367,4 +388,6 @@ test('Bot prioritizes magnets, counter-steers magnetic pull, and dodges laser ga
   expect(r.steerNone).toBe(0);
   expect(r.dodgeAbove).toBeGreaterThan(0);
   expect(r.dodgeOutside).toBe(0);
+  expect(r.dxLive).toBeLessThan(0);
+  expect(r.dyLive).toBeGreaterThan(0);
 });

@@ -177,9 +177,13 @@ function drawLaser(l) {
   if (l.color) setColor(l, l.color);
 }
 
-// Enemy projectiles: parried by the Gleve (harmless) orange
+// Enemy projectiles: parried by the Gleve (harmless) orange; turretShot switches class if set after create
 function drawProjectile(o) {
   drawObject(o);
+  if (o.turretShot && !o.el.classList.contains('geschuetz-schuss')) {
+    o.el.classList.remove('feind-laser');
+    o.el.classList.add('geschuetz-schuss');
+  }
   if (o.harmless && !o.el.classList.contains('gleve-pariert')) {
     o.el.classList.add('gleve-pariert');
     setColor(o, SWEEP_PARRY_COLOR);
