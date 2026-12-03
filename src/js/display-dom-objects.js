@@ -703,10 +703,26 @@ function secureRockDefs() {
   svg.setAttribute('width', '0');
   svg.setAttribute('height', '0');
   svg.style.position = 'absolute';
-  // eslint-disable-next-line no-unsanitized/property -- constant rock pattern definitions
+  // eslint-disable-next-line no-unsanitized/property -- constant rock and girder pattern definitions
   svg.innerHTML = `<defs>
     <pattern id="fels-steine" width="${ROCK_PATTERN_WIDTH}" height="40" patternUnits="userSpaceOnUse">
       <rect width="${ROCK_PATTERN_WIDTH}" height="40" fill="#2a2740"/>${plates}
+    </pattern>
+    <pattern id="fels-stahl" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#1a222b"/>
+      <rect x="1" y="1" width="38" height="38" fill="#324150"/>
+      <line x1="1" y1="2" x2="39" y2="2" stroke="#53687e" stroke-width="1.5"/>
+      <line x1="1" y1="38.5" x2="39" y2="38.5" stroke="#1d2732" stroke-width="1.5"/>
+      <line x1="20" y1="1" x2="20" y2="39" stroke="#24303c" stroke-width="1"/>
+      <line x1="2" y1="20" x2="38" y2="20" stroke="#24303c" stroke-width="1"/>
+      <circle cx="5.5" cy="5.5" r="1.6" fill="#1b242e"/><circle cx="5" cy="5" r="1.1" fill="#6d8399"/>
+      <circle cx="34.5" cy="5.5" r="1.6" fill="#1b242e"/><circle cx="34" cy="5" r="1.1" fill="#6d8399"/>
+      <circle cx="5.5" cy="34.5" r="1.6" fill="#1b242e"/><circle cx="5" cy="34" r="1.1" fill="#6d8399"/>
+      <circle cx="34.5" cy="34.5" r="1.6" fill="#1b242e"/><circle cx="34" cy="34" r="1.1" fill="#6d8399"/>
+    </pattern>
+    <pattern id="traeger-warn" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="#1b1f24"/>
+      <rect width="7" height="14" fill="#e0a81e"/>
     </pattern>
     <radialGradient id="fels-ei" cx="35%" cy="30%" r="70%">
       <stop offset="0%" stop-color="#f0a860"/><stop offset="55%" stop-color="#b8602a"/><stop offset="100%" stop-color="#5a2208"/>
@@ -769,9 +785,35 @@ function wormholes(left, right, h, random) {
   return svg;
 }
 
+// Girder hazard stripe along an inner edge: inset points into the steel body (+right, -left)
+function girderStripe(x0, x1, h, inset) {
+  const pts = [
+    [x0, 0],
+    [x1, h],
+    [x1 + inset, h],
+    [x0 + inset, 0],
+  ]
+    .map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`)
+    .join(' ');
+  return `<polygon class="traeger-streifen" points="${pts}"/>`;
+}
+
+// Orange position lights embedded in wide steel girder sections (deterministic from segment id)
+function girderLights(left, right, h, random) {
+  const width = right - left;
+  if (width < 22 || random() >= 0.55) return '';
+  const cx = left + 7 + random() * (width - 14);
+  const cy = 9 + random() * (h - 18);
+  return (
+    `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.6" fill="#182028"/>` +
+    `<circle class="traeger-licht" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.2"/>`
+  );
+}
+
 // Rock segment: full field width, height 41 px (1 px overlap against seams); wall left/right and island
 // as areas between profile top (y = 0) and bottom (y = 40). Rock with a stepped edge and wormholes,
-// bone (island boss) smooth with a rib, marrow strand and node edge.
+// bone (island boss) smooth with a rib, marrow strand and node edge, girder (scrapyard) straight steel
+// with rivets, hazard stripes, optional cross-strut bar, and orange position lights.
 function rockElement(s) {
   secureRockDefs();
   const b = config.playfieldWidth;
@@ -780,34 +822,56 @@ function rockElement(s) {
   const random = rockRandom(s.id);
   const pts = points => points.map(p => p.join(',')).join(' ');
   const bone = !!(o.bone || u.bone);
-  const area = points => `<polygon class="${bone ? 'fels-knochen' : 'fels-wand'}" points="${pts(points)}"/>`;
+  const girder = !bone && !!(o.girder || u.girder);
+  const strut = girder && !!(o.strut || u.strut);
+  const wallClass = bone ? 'fels-knochen' : girder ? 'fels-traeger' : 'fels-wand';
+  const area = points => `<polygon class="${wallClass}" points="${pts(points)}"/>`;
   const edge = points =>
     `<polyline class="fels-kante" points="${pts(points)}"/>` +
     (bone ? `<polyline class="fels-knoten" points="${pts(points)}"/>` : '');
-  // Edge from top (x0) to bottom (x1): stepped for rock, straight for bone
+  // Edge from top (x0) to bottom (x1): stepped for rock, straight for bone and girder
   const edgesPoints = (x0, x1, direction) =>
-    bone
+    bone || girder
       ? [
           [x0, 0],
           [x1, h],
         ]
       : tierEdge(x0, x1, h, random, direction);
+  const stripeWidth = 6;
   let svg = '';
   let decor = '';
   if (o.l > 0 || u.l > 0) {
     const k = edgesPoints(o.l, u.l, -1);
-    svg += area([[0, 0], ...k, [0, h]]) + edge(k);
-    if (!bone) decor += wormholes(4, Math.min(o.l, u.l) - 10, h, random);
+    svg += area([[0, 0], ...k, [0, h]]);
+    if (girder) {
+      const minW = Math.min(o.l, u.l);
+      if (minW >= stripeWidth * 2) decor += girderStripe(o.l, u.l, h, -stripeWidth);
+      if (strut && minW >= 18)
+        decor += `<line class="traeger-strebe" x1="4" y1="${h / 2}" x2="${minW - stripeWidth - 2}" y2="${h / 2}"/>`;
+      decor += girderLights(4, minW - stripeWidth - 2, h, random);
+    } else if (!bone) {
+      decor += wormholes(4, Math.min(o.l, u.l) - 10, h, random);
+    }
+    svg += edge(k);
   }
   if (o.r > 0 || u.r > 0) {
     const k = edgesPoints(b - o.r, b - u.r, 1);
-    svg += area([[b, 0], ...k, [b, h]]) + edge(k);
-    if (!bone) decor += wormholes(b - Math.min(o.r, u.r) + 10, b - 4, h, random);
+    svg += area([[b, 0], ...k, [b, h]]);
+    if (girder) {
+      const minW = Math.min(o.r, u.r);
+      if (minW >= stripeWidth * 2) decor += girderStripe(b - o.r, b - u.r, h, stripeWidth);
+      if (strut && minW >= 18)
+        decor += `<line class="traeger-strebe" x1="${b - minW + stripeWidth + 2}" y1="${h / 2}" x2="${b - 4}" y2="${h / 2}"/>`;
+      decor += girderLights(b - minW + stripeWidth + 2, b - 4, h, random);
+    } else if (!bone) {
+      decor += wormholes(b - Math.min(o.r, u.r) + 10, b - 4, h, random);
+    }
+    svg += edge(k);
   }
   if (o.ib > 0 || u.ib > 0) {
     const left = edgesPoints(o.inner - o.ib / 2, u.inner - u.ib / 2, 1);
     const right = edgesPoints(o.inner + o.ib / 2, u.inner + u.ib / 2, -1);
-    svg += area([...left, ...right.slice().reverse()]) + edge(left) + edge(right);
+    svg += area([...left, ...right.slice().reverse()]);
     if (bone) {
       const m = h / 2;
       const ml = (left[0][0] + left.at(-1)[0]) / 2;
@@ -815,11 +879,23 @@ function rockElement(s) {
       svg += `<path class="knochen-rippe" d="M${ml + 4} ${m} Q${(ml + mr) / 2} ${m + 7} ${mr - 4} ${m}"/>`;
       // Marrow strand in the middle of the spine (the island boss is always centered), not in the island center
       svg += `<line class="knochen-mark" x1="${b / 2}" y1="0" x2="${b / 2}" y2="${h}"/>`;
+    } else if (girder) {
+      const minW = Math.min(o.ib, u.ib);
+      if (minW >= stripeWidth * 3) {
+        decor += girderStripe(o.inner - o.ib / 2, u.inner - u.ib / 2, h, stripeWidth);
+        decor += girderStripe(o.inner + o.ib / 2, u.inner + u.ib / 2, h, -stripeWidth);
+      }
+      const inside = Math.max(o.inner - o.ib / 2, u.inner - u.ib / 2) + stripeWidth + 2;
+      const outside = Math.min(o.inner + o.ib / 2, u.inner + u.ib / 2) - stripeWidth - 2;
+      if (strut && outside - inside >= 10)
+        decor += `<line class="traeger-strebe" x1="${inside}" y1="${h / 2}" x2="${outside}" y2="${h / 2}"/>`;
+      decor += girderLights(inside, outside, h, random);
     } else {
       const inside = Math.max(o.inner - o.ib / 2, u.inner - u.ib / 2) + 10;
       const outside = Math.min(o.inner + o.ib / 2, u.inner + u.ib / 2) - 10;
       decor += wormholes(inside, outside, h, random);
     }
+    svg += edge(left) + edge(right);
   }
   const el = document.createElement('div');
   el.className = 'fels-segment';
