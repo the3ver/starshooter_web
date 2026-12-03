@@ -63,12 +63,12 @@ test('Level plan: rock levels use the bio spawner, start earlier and have half a
     const { L } = window.__bw;
     const p3 = L.levelPlan(3);
     const p4 = L.levelPlan(4);
-    const p5 = L.levelPlan(5);
+    const p7 = L.levelPlan(7);
     return {
-      spawner: [p3.spawner, p4.spawner, p5.spawner],
+      spawner: [p3.spawner, p4.spawner, p7.spawner],
       start4: p4.enemyStart,
       cadence: p4.asteroidsCadence.map(([, t]) => t),
-      cadenceWithoutRock: p5.asteroidsCadence.map(([, t]) => t),
+      cadenceWithoutRock: p7.asteroidsCadence.map(([, t]) => t),
       bioStart: L.BIO_ENEMY_START,
     };
   });
@@ -76,7 +76,7 @@ test('Level plan: rock levels use the bio spawner, start earlier and have half a
   expect(r.start4).toBe(r.bioStart);
   // Level 4: 90/70/50 without rock, so 180/140/100
   expect(r.cadence).toEqual([180, 140, 100]);
-  expect(r.cadenceWithoutRock).toEqual([80, 60, 40]);
+  expect(r.cadenceWithoutRock).toEqual([60, 40, 20]);
 });
 
 test('Bio spawner creates only organic opponents, all five kinds appear', async ({ page }) => {

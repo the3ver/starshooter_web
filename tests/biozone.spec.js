@@ -15,12 +15,14 @@ test.beforeEach(async ({ page }) => {
   await page.waitForFunction(() => window.__game.state.gameRunning);
 });
 
-test('Level plan: rock levels have the biozone theme, the others standard', async ({ page }) => {
+test('Level plan: rock levels have the biozone theme, scrapyard levels their own, the others standard', async ({
+  page,
+}) => {
   const r = await page.evaluate(async () => {
     const L = await import('./js/level.js');
-    return [3, 4, 5, 6].map(l => L.levelPlan(l).theme);
+    return [3, 4, 5, 6, 7].map(l => L.levelPlan(l).theme);
   });
-  expect(r).toEqual(['standard', 'biozone', 'standard', 'biozone']);
+  expect(r).toEqual(['standard', 'biozone', 'scrapyard', 'biozone', 'standard']);
 });
 
 test('Playfield gets the class thema-biozone in a rock level and loses it in the next level', async ({ page }) => {
@@ -37,7 +39,7 @@ test('Playfield gets the class thema-biozone in a rock level and loses it in the
     const level4 = classes();
     const background = getComputedStyle(field).backgroundColor;
     const network = getComputedStyle(field, '::before').backgroundImage.startsWith('url(');
-    state.level = 5;
+    state.level = 7;
     simulationStep();
     return { level4, background, network, level5: classes() };
   });

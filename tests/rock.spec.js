@@ -149,7 +149,9 @@ test('Right wall and island push towards the nearer free side', async ({ page })
   expect(r.islandRight).toBe(r.b / 2 + 50 + 14);
 });
 
-test('Level plan: rock from level 4 on in every second level, runout before the boss', async ({ page }) => {
+test('Level plan: rock from level 4 on in every second level and in scrapyard levels, runout before the boss', async ({
+  page,
+}) => {
   const r = await page.evaluate(async () => {
     const L = await import('./js/level.js');
     const { state, arrays, Loop, Display, Rock } = window.__fe;
@@ -174,7 +176,7 @@ test('Level plan: rock from level 4 on in every second level, runout before the 
   expect(r.plans).toEqual([
     [3, false],
     [4, true],
-    [5, false],
+    [5, true], // scrapyard (girder walls)
     [6, true],
     [7, false],
     [8, true],

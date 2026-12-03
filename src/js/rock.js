@@ -106,6 +106,45 @@ const SECTIONS = {
 export const SECTION_NAMES = Object.keys(SECTIONS);
 export { SECTIONS };
 
+// Girder sections (scrapyard): straight steel edges, the wall width stays constant over several points
+// and then jumps (steps instead of curves). Every point carries the marker girder.
+const girder = p => ({ inner: 0, ib: 0, ...p, girder: true });
+const hold = (n, p) => Array.from({ length: n }, () => girder(p));
+export const GIRDER_SECTIONS = {
+  dock(n = 8) {
+    return hold(n, { l: 24, r: 24 });
+  },
+  steps() {
+    const w = maxWall();
+    const a = Math.round(w * 0.35);
+    const c = Math.round(w * 0.8);
+    return [
+      ...hold(3, { l: 24, r: a }),
+      ...hold(4, { l: c, r: 24 }),
+      ...hold(4, { l: a, r: c }),
+      ...hold(2, { l: 24, r: 24 }),
+    ];
+  },
+  // Cross strut: both walls reach in, a passage of NARROW_CORRIDOR stays at a random place
+  strut() {
+    const b = config.playfieldWidth;
+    const middle = b / 2 + (Math.random() - 0.5) * b * 0.4;
+    const l = middle - NARROW_CORRIDOR / 2;
+    const r = b - (middle + NARROW_CORRIDOR / 2);
+    return [
+      ...hold(2, { l: 24, r: 24 }),
+      ...hold(2, { l, r, narrow: true, strut: true }),
+      ...hold(3, { l: 24, r: 24 }),
+    ];
+  },
+  // Pylon: a rectangular block in the middle with MIN_PASSAGE on both sides at least
+  pylon(n = 8) {
+    const b = config.playfieldWidth;
+    const ib = Math.min(b * 0.22, b - 2 * 24 - 2 * MIN_PASSAGE);
+    return [...hold(1, { l: 24, r: 24 }), ...hold(n, { l: 24, r: 24, inner: b / 2, ib }), ...hold(1, { l: 24, r: 24 })];
+  },
+};
+
 // Clamp wall widths to the allowed range: never negative, corridor never narrower than minCorridor (inside a
 // narrows, a point with narrow, never narrower than NARROW_CORRIDOR). Without an island its center lies in the field center, so an
 // island runs out and in towards the center
@@ -134,12 +173,13 @@ function clamp(p) {
 function nextPoint(active, sections) {
   if (!active) {
     // Runout: walls and island shrink to zero
-    return {
+    const runout = {
       l: Math.max(0, last.l - 8),
       r: Math.max(0, last.r - 8),
       inner: last.inner,
       ib: Math.max(0, last.ib - 12),
     };
+    return last.girder ? { ...runout, girder: true } : runout;
   }
   if (!queue.length) {
     const names = Object.keys(sections);
@@ -252,8 +292,8 @@ function checkPlayer(pState, key) {
 }
 
 // Online: segments as text "l r im ib,l r im ib" (top, bottom), integers.
-// A point with a marker (bone of the island boss) carries the marker's code as fifth number
-const MARKERS = ['bone'];
+// A point with a marker (1 = bone of the island boss, 2 = girder of the scrapyard) carries the marker's code as fifth number
+const MARKERS = ['bone', 'girder'];
 export function profileAsText(s) {
   const t = p => {
     const marker = MARKERS.findIndex(m => p[m]) + 1;
