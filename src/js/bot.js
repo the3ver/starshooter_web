@@ -719,6 +719,22 @@ export function dodgeGateBeams(p2, beams) {
   return 0;
 }
 
+// Dock crane enrage welding beam: dodge sideways out of the sweep path, preferring the safe side behind the beam
+export function dodgeWeldBeam(p2, beam) {
+  if (!beam) return 0;
+  const g = config.playerSize;
+  const cx = p2.x + g / 2;
+  const dx = cx - beam.x;
+  const dir = beam.dir || 0;
+  const aheadOfSweep = dir !== 0 && Math.sign(dx) === dir && Math.abs(dx) < 110;
+  if (Math.abs(dx) >= 55 && !aheadOfSweep) return 0;
+  // Prefer moving opposite to sweep direction (behind the beam is safe) if room allows
+  const safeSide = dir !== 0 ? -dir : dx >= 0 ? 1 : -1;
+  const roomSafe = safeSide < 0 ? p2.x : config.playfieldWidth - g - p2.x;
+  if (roomSafe >= 28) return safeSide * 1.5;
+  return -safeSide * 1.5;
+}
+
 // Rock: keep distance from walls and islands. Also checked a bit above the ship because the rock
 // scrolls down. Returns an extra sideways movement (-1..1) towards the middle of the free range.
 export const ROCK_DISTANCE = 25;

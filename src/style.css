@@ -1431,6 +1431,79 @@ body {
   box-shadow: none;
 }
 
+/* Boss Dockkran (Schrottwerft): Montagebucht, Klappen, Reaktorkern, Schweisslaser */
+.boss-schiff.boss-kran {
+  animation: none;
+}
+
+.kran-portal {
+  pointer-events: none;
+}
+
+.bucht-klappe-links,
+.bucht-klappe-rechts {
+  transition: transform 0.25s ease-out;
+}
+
+.boss-schiff.offen .bucht-klappe-links {
+  transform: translateX(-18px);
+}
+
+.boss-schiff.offen .bucht-klappe-rechts {
+  transform: translateX(18px);
+}
+
+.kran-kern {
+  transition: fill 0.2s;
+}
+
+.boss-schiff.offen .kran-kern {
+  fill: #fff2a6;
+}
+
+.kran-laser {
+  display: none;
+  position: absolute;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.boss-schiff.kran-telegraph .kran-laser {
+  display: block;
+  width: 3px;
+  background: repeating-linear-gradient(to bottom, #ffd24d 0 8px, transparent 8px 16px);
+  animation: gateWarnBlink 0.22s steps(2) infinite;
+}
+
+.boss-schiff.kran-telegraph.kran-dir-rechts .kran-laser::after,
+.boss-schiff.kran-telegraph.kran-dir-links .kran-laser::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  width: 0;
+  height: 0;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+
+.boss-schiff.kran-telegraph.kran-dir-rechts .kran-laser::after {
+  left: 6px;
+  border-left: 10px solid #ffd24d;
+}
+
+.boss-schiff.kran-telegraph.kran-dir-links .kran-laser::after {
+  right: 6px;
+  border-right: 10px solid #ffd24d;
+}
+
+.boss-schiff.kran-schweiss .kran-laser {
+  display: block;
+  width: 14px;
+  background: linear-gradient(to right, #ff5e1a, #fff8d6 50%, #ff5e1a);
+  box-shadow: 0 0 10px #ff5e1a;
+}
+
 .hack-projektil {
   position: absolute;
   width: 12px;
