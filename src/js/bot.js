@@ -85,13 +85,15 @@ function findNearestDanger(p2, diff) {
     }
   }
 
-  // Enemies directly
+  // Enemies directly (diving scrapyard drones trigger dodging earlier)
   for (const enemy of arrays.enemies) {
     const half = (enemy.size || 30) / 2;
     const fx = enemy.x + half;
     const fy = enemy.y + half;
     const dSq = distanceSq(cx, cy, fx, fy);
-    if (dSq < dodgeRadiusSq) {
+    const divingDrone = enemy.pattern === 'drone' && (enemy.open || enemy.dive);
+    const limitSq = divingDrone ? dodgeRadiusSq * 2.1 : dodgeRadiusSq;
+    if (dSq < limitSq) {
       dangers.push({ x: fx, y: fy, dSq, vy: enemy.speed || 2 });
     }
   }
@@ -138,8 +140,9 @@ function bossMiddle(boss) {
   return { x: boss.x + g / 2, y: boss.y + g / 2 };
 }
 
-// Can the bot destroy this asteroid? Magma only with the Gleve dash from missile tier 5 on
+// Can the bot destroy this asteroid? Containers are never breakable; magma only with the Gleve dash from missile tier 5 on
 function canAsteroidDestroy(p2, ast) {
+  if (ast.container) return false;
   if (!ast.isIndestructible) return true;
   return Gleve.isGleve(p2) && Gleve.dashCracksMagma(p2);
 }

@@ -172,6 +172,25 @@ const INSTALLATION_SVG = {
       <rect x="7" y="23" width="6" height="4" fill="#d94a38"/>
       <rect x="19" y="23" width="6" height="4" fill="#3a8ee6"/>
     </svg>`,
+  drone: () => `
+    <svg viewBox="0 0 24 24" style="position: absolute; width: 100%; height: 100%; overflow: visible;">
+      <polygon class="drohne-glut" points="8,3 12,-5 16,3" fill="#ff4d2e"/>
+      <polygon points="12,23 2,8 6,3 18,3 22,8" fill="#c8d040" stroke="#252d36" stroke-width="1.4"/>
+      <polygon points="12,19 6,9 18,9" fill="#465666"/>
+      <circle class="drohne-kern" cx="12" cy="12" r="3" fill="#ffe866"/>
+      <path d="M7 18 L5 23 M17 18 L19 23" stroke="#252d36" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+  tug: () => `
+    <svg viewBox="0 0 36 36" style="position: absolute; width: 100%; height: 100%; overflow: visible;">
+      <path class="schlepper-kupplung" d="M18 3 L18 -9"/>
+      <rect x="6" y="4" width="24" height="26" rx="3" fill="#324150" stroke="#182028" stroke-width="1.5"/>
+      <rect x="3" y="9" width="4" height="14" rx="1" fill="#64788c" stroke="#182028" stroke-width="1"/>
+      <rect x="29" y="9" width="4" height="14" rx="1" fill="#64788c" stroke="#182028" stroke-width="1"/>
+      <rect x="9" y="8" width="18" height="13" rx="2" fill="#e0a030" stroke="#182028" stroke-width="1.2"/>
+      <rect x="12" y="13" width="12" height="5" rx="1" fill="#87ceeb" stroke="#182028" stroke-width="1"/>
+      <rect x="5" y="27" width="26" height="5" rx="1" fill="#e0a81e" stroke="#182028" stroke-width="1.2"/>
+      <path d="M9 27 L12 32 M16 27 L19 32 M23 27 L26 32" stroke="#182028" stroke-width="2"/>
+    </svg>`,
 };
 
 function getEnemySvgHtml(pattern = 'normal', hasShield = false, size = 30) {
@@ -442,6 +461,21 @@ function asteroidElement(a) {
   if (a.isIndestructible) el.classList.add('unzerstoerbar');
   el.style.width = a.size + 'px';
   el.style.height = a.size + 'px';
+  if (a.container) {
+    el.classList.add('schrott-container');
+    el.innerHTML = `
+      <svg viewBox="0 0 44 44" style="position: absolute; width: 100%; height: 100%;">
+        <rect x="1" y="1" width="42" height="42" rx="2" fill="#465666" stroke="#1a222b" stroke-width="2"/>
+        <rect x="4" y="8" width="36" height="28" fill="#5e4b3a" stroke="#26313d" stroke-width="1.2"/>
+        <path d="M10 8 V36 M16 8 V36 M22 8 V36 M28 8 V36 M34 8 V36" stroke="#3b2e23" stroke-width="1.6"/>
+        <rect x="3" y="3" width="38" height="4" fill="#e0a81e"/>
+        <path d="M8 3 L12 7 M18 3 L22 7 M28 3 L32 7 M36 3 L40 7" stroke="#1b1f24" stroke-width="2"/>
+        <rect x="3" y="37" width="38" height="4" fill="#e0a81e"/>
+        <path d="M8 37 L12 41 M18 37 L22 41 M28 37 L32 41 M36 37 L40 41" stroke="#1b1f24" stroke-width="2"/>
+      </svg>`;
+    a.crackEl = null;
+    return el;
+  }
   // Light top left, shadow side bottom right over the base gradient
   el.style.background =
     `radial-gradient(circle at 72% 78%, rgba(0, 0, 0, 0.42), transparent 58%), ` +

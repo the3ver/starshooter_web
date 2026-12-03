@@ -1402,6 +1402,35 @@ body {
   }
 }
 
+/* Schrottwerft-Gegner: Bergungsdrohne, Schlepper, Schrottcontainer */
+.drohne-kern {
+  transition: fill 0.12s;
+}
+
+.feind-schiff.offen .drohne-kern {
+  fill: #ff3b1f;
+}
+
+.drohne-glut {
+  opacity: 0;
+}
+
+.feind-schiff.offen .drohne-glut {
+  opacity: 1;
+}
+
+.schlepper-kupplung {
+  stroke: #8a9bb0;
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+
+.asteroid.schrott-container {
+  border-radius: 2px;
+  background: #26313d;
+  box-shadow: none;
+}
+
 .hack-projektil {
   position: absolute;
   width: 12px;

@@ -391,3 +391,146 @@ test('Bot prioritizes magnets, counter-steers magnetic pull, and dodges laser ga
   expect(r.dxLive).toBeLessThan(0);
   expect(r.dyLive).toBeGreaterThan(0);
 });
+
+test('Drone toggles dive glow on open without filters; tug and container draw industrial SVGs', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const Display = await import('./js/display.js');
+    const { arrays } = await import('./js/state.js');
+    const drone = { id: 'dr1', x: 120, y: 120, size: 18, pattern: 'drone', rot: 0, open: false };
+    Display.create(drone, 'enemy');
+    arrays.enemies.push(drone);
+    const core = drone.el.querySelector('.drohne-kern');
+    const glow = drone.el.querySelector('.drohne-glut');
+    core.style.transition = 'none';
+    Display.drawWorld();
+    const formation = {
+      glowOpacity: Number(getComputedStyle(glow).opacity),
+      coreFill: getComputedStyle(core).fill,
+      filter: getComputedStyle(drone.el).filter,
+      boxShadow: getComputedStyle(drone.el).boxShadow,
+    };
+
+    drone.open = true;
+    Display.drawWorld();
+    const dive = {
+      glowOpacity: Number(getComputedStyle(glow).opacity),
+      coreFill: getComputedStyle(core).fill,
+    };
+
+    const tug = { id: 'tg1', x: 160, y: 180, size: 34, pattern: 'tug', rot: -90 };
+    Display.create(tug, 'enemy');
+    const tugInfo = {
+      hasCoupling: !!tug.el.querySelector('.schlepper-kupplung'),
+      transform: tug.el.style.transform,
+    };
+
+    const container = {
+      id: 'ct1',
+      x: 110,
+      y: 175,
+      size: 44,
+      container: true,
+      isIndestructible: true,
+      rot: 0,
+      vRot: 0,
+    };
+    Display.create(container, 'asteroid');
+    const containerInfo = {
+      hasClass: container.el.classList.contains('schrott-container'),
+      clipPath: container.el.style.clipPath,
+      hasSvg: !!container.el.querySelector('svg'),
+      hasRockTexture: !!container.el.querySelector('.asteroid-textur'),
+      hasCrack: !!container.el.querySelector('.riss-layer'),
+    };
+
+    Display.remove(drone);
+    Display.remove(tug);
+    Display.remove(container);
+    arrays.enemies.length = 0;
+    return { formation, dive, tugInfo, containerInfo };
+  });
+
+  expect(r.formation.glowOpacity).toBe(0);
+  expect(r.formation.filter).toBe('none');
+  expect(r.formation.boxShadow).toBe('none');
+  expect(r.dive.glowOpacity).toBe(1);
+  expect(r.dive.coreFill).toBe('rgb(255, 59, 31)');
+  expect(r.tugInfo).toEqual({ hasCoupling: true, transform: 'rotate(-90deg)' });
+  expect(r.containerInfo).toEqual({
+    hasClass: true,
+    clipPath: '',
+    hasSvg: true,
+    hasRockTexture: false,
+    hasCrack: false,
+  });
+});
+
+test('Scrapyard M3 audio functions record droneDive and tugHorn events', async ({ page }) => {
+  const recorded = await page.evaluate(async () => {
+    const Audio = await import('./js/audio.js');
+    Audio.clearAudioHistory();
+    Audio.playDroneDive();
+    Audio.playTugHorn();
+    return Audio.audioHistory.map(e => e.name);
+  });
+  expect(recorded).toEqual(['droneDive', 'tugHorn']);
+});
+
+test('Bot bombs drone swarm, dodges diving drones and scrap containers, and ignores containers as Gleve targets', async ({
+  page,
+}) => {
+  const r = await page.evaluate(async () => {
+    const Bot = await import('./js/bot.js');
+    const { state, arrays } = await import('./js/state.js');
+    state.gameRunning = true;
+    state.gameMode = 'coop';
+    state.p2IsBot = true;
+    state.p2BotDifficulty = 'hard';
+    const p2 = state.p2;
+    p2.selectedShipModel = 'viper';
+    p2.bombCooldown = 0;
+    p2.x = 185;
+    p2.y = 420;
+    arrays.enemies.length = 0;
+    arrays.asteroids.length = 0;
+    arrays.bosses.length = 0;
+    arrays.rock.length = 0;
+
+    // 1. Swarm of 5 drones -> bot fires bomb
+    for (let i = 0; i < 5; i++) {
+      arrays.enemies.push({ id: `sw_${i}`, x: 140 + i * 24, y: 200, size: 18, pattern: 'drone', open: false });
+    }
+    Bot.updateBot();
+    const bombedSwarm = p2.botFireBomb;
+    arrays.enemies.length = 0;
+
+    // 2. Diving drone approaching from slightly above-left -> bot dodges right
+    p2.x = 185;
+    p2.y = 420;
+    arrays.enemies.push({ id: 'dive1', x: 165, y: 315, size: 18, pattern: 'drone', open: true, dive: true });
+    const beforeDiveX = p2.x;
+    Bot.updateBot();
+    const diveDodgeDx = p2.x - beforeDiveX;
+    arrays.enemies.length = 0;
+
+    // 3. Scrap container close above-right -> bot dodges left, and Gleve tier 5 does not target it
+    p2.selectedShipModel = 'gleve';
+    p2.missileTier = 5;
+    p2.x = 185;
+    p2.y = 420;
+    const container = { id: 'ct_bot', x: 205, y: 370, size: 44, container: true, isIndestructible: true, speed: 1 };
+    arrays.asteroids.push(container);
+    const gleveTarget = Bot.findBestTarget(p2, { aimCorridor: 15 });
+    const beforeContX = p2.x;
+    Bot.updateBot();
+    const containerDodgeDx = p2.x - beforeContX;
+    arrays.asteroids.length = 0;
+
+    return { bombedSwarm, diveDodgeDx, gleveTarget, containerDodgeDx };
+  });
+
+  expect(r.bombedSwarm).toBe(true);
+  expect(r.diveDodgeDx).toBeGreaterThan(0);
+  expect(r.gleveTarget).toBeNull();
+  expect(r.containerDodgeDx).toBeLessThan(0);
+});
