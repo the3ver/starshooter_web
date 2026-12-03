@@ -1,6 +1,7 @@
 import { state, dom, config, arrays, isCoopMode } from './state.js';
 import * as Utils from './utils.js';
 import * as Display from './display.js';
+import * as Audio from './audio.js';
 import * as Entities from './entities.js';
 import * as Network from './network.js';
 import * as ScrapyardSpawns from './scrapyard-spawns.js';
@@ -163,6 +164,7 @@ function updateArm(p) {
     const dy = Math.max(60, target.y - m.y);
     const d = Math.hypot(dx, dy);
     const s = SCRAP_SIZE;
+    Audio.playScrapThrow();
     Entities.createAsteroid(m.x - s / 2, p.y + p.size, s, (dx / d) * SCRAP_SPEED, (dy / d) * SCRAP_SPEED, 0, true);
   }
 }
@@ -173,6 +175,7 @@ function updateCore(p) {
   p.open = !p.open;
   p.isIndestructible = !p.open;
   p.phaseTimer = p.open ? BAY_OPEN : BAY_CLOSED;
+  if (p.open) Audio.playBayOpen();
   // Bay closes: the built swarm leaves through the bay floor
   if (!p.open && arrays.enemies.filter(f => f.pattern === 'drone').length <= MAX_DRONES - ScrapyardSpawns.SWARM_MAX) {
     const m = middle(p);
@@ -202,9 +205,11 @@ function nextWeldPhase(p) {
     p.weldDir = nextPlayerMiddle(p).x < b / 2 ? -1 : 1; // sweep towards the player's side
     p.weldX = p.weldDir === 1 ? 0 : b;
     p.weldTimer = WELD_TELEGRAPH;
+    Audio.playWeldCharge();
   } else if (p.weld === 1) {
     p.weld = 2;
     p.weldTimer = WELD_SWEEP;
+    Audio.playWeldBeam();
   } else {
     p.weld = 0;
     p.weldTimer = WELD_PAUSE;

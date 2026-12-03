@@ -12,6 +12,10 @@ const SCENARIOS = [
   { id: 'A_wave', name: 'Wave (8 enemies, lvl 1)', maxSteps: 3600 },
   { id: 'B_boss1', name: 'Boss Level 1', maxSteps: 5400 },
   { id: 'C_boss2', name: 'Boss Level 2', maxSteps: 5400 },
+  // Whole levels with their boss: standard (3), biozone (4), scrapyard (5)
+  { id: 'L3_level', name: 'Level 3 standard', maxSteps: 9000 },
+  { id: 'L4_level', name: 'Level 4 biozone', maxSteps: 9000 },
+  { id: 'L5_level', name: 'Level 5 scrapyard', maxSteps: 9000 },
 ];
 
 const results = [];

@@ -221,3 +221,18 @@ test('Restart clears the crane', async ({ page }) => {
   });
   expect(r).toEqual({ active: false, parts: 0 });
 });
+
+test('Sounds: scrap throw, bay opens, welding laser charges and fires', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const { D, Boss, parts, toFight, Utils } = window.__dk;
+    const Audio = await import('./js/audio.js');
+    toFight();
+    Audio.clearAudioHistory();
+    for (let i = 0; i < D.BAY_CLOSED + 1; i++) Boss.updateBosses();
+    for (const p of parts().filter(p => p.bossType === 'craneArm')) Utils.destroyTarget(p);
+    for (let i = 0; i < 120; i++) Boss.updateBosses();
+    const names = new Set(Audio.audioHistory.map(s => s.name));
+    return ['scrapThrow', 'bayOpen', 'weldCharge', 'weldBeam'].filter(n => names.has(n));
+  });
+  expect(r).toEqual(['scrapThrow', 'bayOpen', 'weldCharge', 'weldBeam']);
+});

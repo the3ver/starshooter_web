@@ -103,11 +103,15 @@ async function measure(page, { ship, scenario, seed, maxSteps }) {
       Bot.resetBot();
       const shieldStart = p2.shieldTier;
 
-      // Build the scenario
-      state.level = scenario === 'C_boss2' ? 2 : 1;
+      // Build the scenario. L<n>_level: a whole level n with natural spawns and its boss (level kinds compared)
+      const levelRun = scenario.match(/^L(\d+)_level$/);
+      const startLevel = levelRun ? Number(levelRun[1]) : scenario === 'C_boss2' ? 2 : 1;
+      state.level = startLevel;
       state.frameCounter = 1;
-      const isBoss = scenario !== 'A_wave';
-      if (isBoss) {
+      const isBoss = !levelRun && scenario !== 'A_wave';
+      if (levelRun) {
+        // nothing: levelStep spawns and starts the boss
+      } else if (isBoss) {
         Entities.createBoss();
       } else {
         const pattern = ['normal', 'normal', 'normal', 'stopAndGo', 'stopAndGo', 'stopAndGo', 'normal', 'normal'];
@@ -125,7 +129,7 @@ async function measure(page, { ship, scenario, seed, maxSteps }) {
       let escaped = 0;
       let bossHpRest = null;
       while (steps < maxSteps) {
-        state.frameCounter = 1; // no natural spawns
+        if (!levelRun) state.frameCounter = 1; // no natural spawns
         state.x = 560;
         state.y = 560;
         state.invulnerableTimer = 1e9;
@@ -153,7 +157,12 @@ async function measure(page, { ship, scenario, seed, maxSteps }) {
         p2.lives = 3;
         p2.shieldTier = shieldStart;
         p2.isDead = false;
-        if (isBoss ? arrays.bosses.length === 0 : arrays.enemies.length === 0) {
+        const done = levelRun
+          ? state.level !== startLevel
+          : isBoss
+            ? arrays.bosses.length === 0
+            : arrays.enemies.length === 0;
+        if (done) {
           victory = true;
           break;
         }
