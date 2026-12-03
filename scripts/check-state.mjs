@@ -1,4 +1,4 @@
-// Shared logic for the stop hook and the commit hook: fingerprint of the relevant files, and
+// Shared logic for the agent end-of-turn hooks and the commit gate: fingerprint of the relevant files, and
 // npm run check only if something changed since the last green run.
 // CHECK_STATE_FILE and CHECK_COMMAND replace the state file and the check command (only for tests/hooks.spec.js).
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const root = join(import.meta.dirname, '..', '..');
+export const root = join(import.meta.dirname, '..');
 const STATE_FILE = process.env.CHECK_STATE_FILE || join(root, '.claude', '.check-state.json');
 const PATHS = [
   'src',

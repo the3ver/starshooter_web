@@ -2,7 +2,7 @@
 // The stop hook only runs at the end of the turn; a commit in the middle of the turn went unchecked
 // (f1ed7fa was committed red). Same fingerprint as the stop hook: after a green commit the stop hook
 // costs nothing, an unchanged green state costs 0.2 s here.
-import { checkStand } from './check-state.mjs';
+import { checkStand } from '../../scripts/check-state.mjs';
 
 let input = '';
 process.stdin.on('data', d => {

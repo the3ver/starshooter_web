@@ -1,7 +1,7 @@
 // Stop hook: runs npm run check if relevant files changed since the last green run.
 // Red = exit 2, the error output goes to Claude and the turn continues. After 3 red runs
 // with the same state the hook gives up (no endless loop), but keeps reporting the error.
-import { checkStand } from './check-state.mjs';
+import { checkStand } from '../../scripts/check-state.mjs';
 
 const { green, output, attempts } = checkStand();
 if (green) process.exit(0);
