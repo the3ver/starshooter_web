@@ -364,6 +364,34 @@ function throwBombForPlayer(pKey, pState) {
   }
 }
 
+// Continuous beam (autolaser, hitscan) on a target: shield first, then hull; indestructible targets take nothing
+function applyBeamDamage(target, damage, flash) {
+  if (target.isIndestructible) return;
+  if ((target.shieldHp || 0) > 0) {
+    target.shieldHp = Math.max(0, target.shieldHp - damage);
+  } else {
+    target.hp -= damage;
+    Display.flash(target, flash);
+    if (target.hp <= 0) Utils.destroyTarget(target, 'p1');
+  }
+}
+
+// Laser hits an indestructible target (magma asteroid etc.): ricochet that only its shooter can be hit by
+function bounceOffMagma(l, target) {
+  Audio.playHit('magma');
+  // Ricochets mostly keep flying upwards, with a slight to medium deflection to the left or right.
+  l.vy = 8 + Math.random() * 7; // vy between 8 and 15 (upwards)
+  l.vx = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 6); // vx slightly to the side (2 to 8)
+  markDeflected(l, target, '#e67e22');
+}
+
+function markDeflected(l, target, color) {
+  l.isDeflected = true;
+  l.ignoreTarget = target; // Prevents endless colliding in the same frame
+  l.damage = Math.max(1, l.damage / 2); // Damage is halved
+  l.color = color;
+}
+
 export function updateWeapons(laserActive, laserActiveP2) {
   // Instead of a laser the Gleve has the sweep (gleve.js): neither projectile nor hitscan laser
   if (state.selectedShipModel === 'gleve') laserActive = false;
@@ -416,18 +444,7 @@ export function updateWeapons(laserActive, laserActiveP2) {
       let dist = Math.hypot(dx, dy);
       let angle = (Math.atan2(dx, -dy) * 180) / Math.PI;
       state.autolaserBeam = { x: sx, y: sy, length: dist, angle: angle };
-      if (!target.isIndestructible) {
-        if ((target.shieldHp || 0) > 0) {
-          target.shieldHp -= 1.5;
-          if (target.shieldHp <= 0) {
-            target.shieldHp = 0;
-          }
-        } else {
-          target.hp -= 1.5;
-          Display.flash(target, 2.5);
-          if (target.hp <= 0) Utils.destroyTarget(target, 'p1');
-        }
-      }
+      applyBeamDamage(target, 1.5, 2.5);
     } else {
       state.autolaserBeam = null;
     }
@@ -454,18 +471,7 @@ export function updateWeapons(laserActive, laserActiveP2) {
     }
     if (target) {
       state.hitscanBeam = { x: sx, y: sy, length: closestDist };
-      if (!target.isIndestructible) {
-        if ((target.shieldHp || 0) > 0) {
-          target.shieldHp -= 5;
-          if (target.shieldHp <= 0) {
-            target.shieldHp = 0;
-          }
-        } else {
-          target.hp -= 5;
-          Display.flash(target, 3);
-          if (target.hp <= 0) Utils.destroyTarget(target, 'p1');
-        }
-      }
+      applyBeamDamage(target, 5, 3);
     } else {
       state.hitscanBeam = { x: sx, y: sy, length: sy }; // All the way to the top
     }
@@ -531,17 +537,7 @@ export function updateWeapons(laserActive, laserActiveP2) {
           arrays.laserArray.splice(i, 1);
         }
       } else {
-        // Bounce logic (magma asteroids etc.)
-        Audio.playHit('magma');
-        // Ricochets now mostly keep flying upwards,
-        // with a slight to medium deflection to the left or right.
-        l.vy = 8 + Math.random() * 7; // vy between 8 and 15 (upwards)
-        l.vx = (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 6); // vx slightly to the side (2 to 8)
-
-        l.isDeflected = true;
-        l.ignoreTarget = hitTarget; // Prevents endless colliding in the same frame
-        l.damage = Math.max(1, l.damage / 2); // Damage is halved
-        l.color = '#e67e22'; // Tint orange/reddish
+        bounceOffMagma(l, hitTarget);
       }
     } else if (l.isDeflected) {
       // Collision with a player if deflected: only the shooter itself, no friendly fire in co-op

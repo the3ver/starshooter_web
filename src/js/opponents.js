@@ -155,6 +155,9 @@ export function tickStun(z) {
   return true;
 }
 
+// Patterns with their own attack logic: no generic enemy laser
+const OWN_FIRE_PATTERNS = new Set(['hacker']);
+
 export function updateEnemies() {
   for (let i = arrays.enemies.length - 1; i >= 0; i--) {
     let f = arrays.enemies[i];
@@ -244,7 +247,7 @@ export function updateEnemies() {
       continue;
     }
 
-    if (!stunned && f.pattern !== 'hacker' && (f.pattern !== 'clingOn' || f.phase !== 'attached')) {
+    if (!stunned && !OWN_FIRE_PATTERNS.has(f.pattern) && (f.pattern !== 'clingOn' || f.phase !== 'attached')) {
       if (f.burstCount > 0) {
         f.burstTimer--;
         if (f.burstTimer <= 0) {
