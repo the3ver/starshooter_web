@@ -35,7 +35,7 @@ export function isGrowth(f) {
 }
 
 // Possible spots on a segment (profile top): wall left/right, island left/right
-function spots(segment) {
+export function spots(segment) {
   const p = segment.top;
   const list = [];
   if (p.l >= MIN_SPOT) list.push('l');
@@ -45,13 +45,13 @@ function spots(segment) {
 }
 
 // Facing direction into the corridor: +1 = right, -1 = left
-function direction(side) {
+export function direction(side) {
   return side === 'l' || side === 'ir' ? 1 : -1;
 }
 
 // Position at the rock edge at the height of the growth center; a third sits inside the rock.
 // rot: forward of the graphic is down, -90 = facing right, 90 = facing left
-function setAnEdge(f) {
+export function setAnEdge(f) {
   const g = f.size;
   f.y = f.segment.y + f.offsetY;
   const p = Rock.profileAt(f.y + g / 2) || f.segment.top;

@@ -156,9 +156,10 @@ test('Level 5 builds girder walls, the theme class and no bio growths; the runou
     }
     const girder = arrays.rock.length > 0 && arrays.rock.every(s => s.top.girder);
     const theme = [...document.getElementById('spielfeld').classList].filter(k => k.startsWith('thema-'));
+    const before = new Set(arrays.rock.map(s => s.id));
     state.frameCounter = L.LEVEL_DURATION - L.ROCK_RUNOUT + 1;
-    for (let i = 0; i < 30; i++) Loop.simulationStep();
-    const runout = arrays.rock.filter(s => s.top.l < 24 || s.top.r < 24);
+    for (let i = 0; i < 60; i++) Loop.simulationStep();
+    const runout = arrays.rock.filter(s => !before.has(s.id));
     return { girder, theme, growths, runout: runout.length, runoutGirder: runout.every(s => s.top.girder) };
   });
   expect(r).toMatchObject({ girder: true, theme: ['thema-scrapyard'], growths: 0, runoutGirder: true });
