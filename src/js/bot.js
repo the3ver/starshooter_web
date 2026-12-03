@@ -4,6 +4,7 @@ import * as Viper from './viper.js';
 import * as Sniper from './sniper.js';
 import * as Hack from './hack.js';
 import * as Rock from './rock.js';
+import * as Opponents from './opponents.js';
 
 // --- Bot-Schwierigkeitsstufen ---
 const BOT_DIFFICULTY = {
@@ -620,24 +621,14 @@ function updateBotWeapons(p2, diff, target) {
   }
 }
 
-const REFLECTOR_HALF_CONE_COS = Math.cos((50 * Math.PI) / 180);
-
-// True if a reflector's closed frontal shield covers a shot coming from (fromX, fromY)
-export function isReflectorShieldBlocking(enemy, fromX, fromY) {
-  if (!enemy || enemy.pattern !== 'reflector' || enemy.open) return false;
-  const half = (enemy.size || 36) / 2;
-  const dx = fromX - (enemy.x + half);
-  const dy = fromY - (enemy.y + half);
-  const dist = Math.hypot(dx, dy);
-  if (dist === 0) return true;
-  const rad = ((enemy.rot || 0) * Math.PI) / 180;
-  const nx = -Math.sin(rad);
-  const ny = Math.cos(rad);
-  return (dx * nx + dy * ny) / dist >= REFLECTOR_HALF_CONE_COS;
+// Bot lasers fly straight up: blocked when the closed Prisma shield catches a shot from below.
+// The shield rule itself lives only in opponents.js.
+function isReflectorShieldBlocking(enemy) {
+  return !!enemy && Opponents.reflectorShieldCovers(enemy, 0, 1);
 }
 
 function updateStandardWeapons(p2, diff, target, cx) {
-  const shieldBlocking = target?.enemy ? isReflectorShieldBlocking(target.enemy, cx, p2.y) : false;
+  const shieldBlocking = target?.enemy ? isReflectorShieldBlocking(target.enemy) : false;
 
   // Laser: hold fire while a reflector's frontal shield would bounce it back
   p2.botFireLaser = false;

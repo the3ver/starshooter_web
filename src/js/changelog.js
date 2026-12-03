@@ -1,6 +1,14 @@
-export const GAME_VERSION = '1.15.34';
+export const GAME_VERSION = '1.15.35';
 
 export const changelogData = {
+  '1.15.35': {
+    version: '1.15.35',
+    intro: 'Hey, es ist jetzt Version 1.15.35 rausgekommen, folgendes wurde aktualisiert:',
+    highlights: [
+      'Neuer Gegner Prisma: Ab Level 3 taucht eine kristalline Fregatte mit Frontschild auf, der Laser direkt auf den Schützen zurückwirft.',
+      'Greife sie von der Seite an, nutze Raketen oder Bomben oder warte den Moment ab, in dem sich ihr Schild nach dem Dreier-Fächer kurz öffnet.',
+    ],
+  },
   '1.15.34': {
     version: '1.15.34',
     intro: 'Hey, es ist jetzt Version 1.15.34 rausgekommen, folgendes wurde aktualisiert:',

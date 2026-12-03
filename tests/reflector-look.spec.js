@@ -79,31 +79,6 @@ test('Audio.playReflect records a reflect sound event', async ({ page }) => {
   expect(recorded).toEqual(['reflect']);
 });
 
-test('Reflector shield cone boundary at 49 vs 51 degrees around +-50 degree arc', async ({ page }) => {
-  const r = await page.evaluate(async () => {
-    const Bot = await import('./js/bot.js');
-    const enemy = { x: 100, y: 100, size: 36, pattern: 'reflector', rot: 0, open: false };
-    const ex = enemy.x + 18;
-    const ey = enemy.y + 18;
-    const dist = 200;
-    const at49 = Bot.isReflectorShieldBlocking(
-      enemy,
-      ex + Math.sin((49 * Math.PI) / 180) * dist,
-      ey + Math.cos((49 * Math.PI) / 180) * dist,
-    );
-    const at51 = Bot.isReflectorShieldBlocking(
-      enemy,
-      ex + Math.sin((51 * Math.PI) / 180) * dist,
-      ey + Math.cos((51 * Math.PI) / 180) * dist,
-    );
-    const whenOpen = Bot.isReflectorShieldBlocking({ ...enemy, open: true }, ex, ey + dist);
-    return { at49, at51, whenOpen };
-  });
-  expect(r.at49).toBe(true);
-  expect(r.at51).toBe(false);
-  expect(r.whenOpen).toBe(false);
-});
-
 test('Bot holds laser against closed reflector shield, fires missiles, and fires laser when open or flanked', async ({
   page,
 }) => {

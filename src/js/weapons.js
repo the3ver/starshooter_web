@@ -401,6 +401,7 @@ function reflectLaser(l, f) {
   l.pierce = false;
   markDeflected(l, f, Entities.getEnemyColor('reflector'));
   f.reflectFlash = Opponents.REFLECTOR_FLASH;
+  Audio.playReflect();
 }
 
 // Beam (autolaser, hitscan) of P1 on the closed Prisma shield: no damage, a shot back every BEAM_REFLECT_INTERVAL steps
