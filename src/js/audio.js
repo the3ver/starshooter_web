@@ -1204,3 +1204,30 @@ export function playSweep(level = 1) {
     osc.stop(now + duration);
   });
 }
+
+// Crystalline ricochet ping when the reflector frigate bounces a player laser
+export function playReflect() {
+  recordSound('reflect');
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+  const now = ctx.currentTime;
+  const duration = 0.14;
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(1400, now);
+  osc.frequency.exponentialRampToValueAtTime(2600, now + 0.04);
+  osc.frequency.exponentialRampToValueAtTime(1100, now + duration);
+
+  gain.gain.setValueAtTime(0.22, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(now);
+  osc.stop(now + duration);
+}

@@ -175,7 +175,7 @@ export function findBestTarget(p2, diff) {
     const fy = enemy.y + half;
     const dSq = distanceSq(cx, p2.y, fx, fy);
     if (fy < p2.y && dSq < bestDSq) {
-      bestTarget = { x: fx, y: fy, dSq, isBoss: false };
+      bestTarget = { x: fx, y: fy, dSq, isBoss: false, enemy };
       bestDSq = dSq;
     }
   }
@@ -620,14 +620,32 @@ function updateBotWeapons(p2, diff, target) {
   }
 }
 
+const REFLECTOR_HALF_CONE_COS = Math.cos((50 * Math.PI) / 180);
+
+// True if a reflector's closed frontal shield covers a shot coming from (fromX, fromY)
+export function isReflectorShieldBlocking(enemy, fromX, fromY) {
+  if (!enemy || enemy.pattern !== 'reflector' || enemy.open) return false;
+  const half = (enemy.size || 36) / 2;
+  const dx = fromX - (enemy.x + half);
+  const dy = fromY - (enemy.y + half);
+  const dist = Math.hypot(dx, dy);
+  if (dist === 0) return true;
+  const rad = ((enemy.rot || 0) * Math.PI) / 180;
+  const nx = -Math.sin(rad);
+  const ny = Math.cos(rad);
+  return (dx * nx + dy * ny) / dist >= REFLECTOR_HALF_CONE_COS;
+}
+
 function updateStandardWeapons(p2, diff, target, cx) {
-  // Laser: fire when the target is in the aim corridor
+  const shieldBlocking = target?.enemy ? isReflectorShieldBlocking(target.enemy, cx, p2.y) : false;
+
+  // Laser: hold fire while a reflector's frontal shield would bounce it back
   p2.botFireLaser = false;
-  if (target && Math.abs(target.x - cx) <= diff.aimCorridor) {
+  if (target && !shieldBlocking && Math.abs(target.x - cx) <= diff.aimCorridor) {
     p2.botFireLaser = true;
   }
 
-  // Missiles: fire when the target is in the field of fire (bosses always when roughly aligned, enemies up to 350px)
+  // Missiles: fire when the target is in the field of fire (missiles bypass reflector shields)
   p2.botFireMissile = false;
   if (target && p2.missileCooldown <= 0) {
     const isAligned = Math.abs(target.x - cx) <= diff.aimCorridor * 1.5;

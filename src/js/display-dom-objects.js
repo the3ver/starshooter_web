@@ -197,6 +197,20 @@ function getEnemySvgHtml(pattern = 'normal', hasShield = false, size = 30) {
       </svg>
       <div class="feind-flame" style="left: 13px;"></div>
     `;
+  } else if (pattern === 'reflector') {
+    return `
+      <svg viewBox="0 0 36 36" style="position: absolute; width: 100%; height: 100%; z-index: 2; overflow: visible;">
+          <polygon points="18,30 4,14 9,5 27,5 32,14" fill="#1b2838" stroke="#7fdbff" stroke-width="1.2"/>
+          <polygon points="18,26 9,14 12,8 24,8 27,14" fill="#2b4c6f"/>
+          <polygon points="18,21 13,13 18,9 23,13" fill="#7fdbff" opacity="0.85"/>
+          <polygon points="18,17 15,13 18,11 21,13" fill="#e6faff"/>
+          <rect x="11" y="2" width="3" height="4" fill="#7f8c8d"/>
+          <rect x="22" y="2" width="3" height="4" fill="#7f8c8d"/>
+          <path class="reflector-shield" d="M 3 23 Q 18 37 33 23" fill="none" stroke="#7fdbff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="feind-flame" style="left: 11px; width: 3px;"></div>
+      <div class="feind-flame" style="left: 22px; width: 3px;"></div>
+    `;
   }
   return '';
 }
