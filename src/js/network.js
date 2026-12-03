@@ -953,6 +953,7 @@ export function serializeGameState() {
       enrage: b.enragePhaseActive || false,
       ...(b.open !== undefined ? { open: !!b.open } : {}),
       ...(b.stunned > 0 ? { stunned: b.stunned } : {}),
+      ...(b.bossId === 'dockcrane' ? { weld: b.weld, weldX: b.weldX, weldDir: b.weldDir, side: b.side } : {}),
     })),
     laser: arrays.laserArray.map(l => ({
       id: l.id,
@@ -1441,6 +1442,9 @@ export function applyGameStateSnapshot(snapshot) {
             bossType: bData.type || 1,
             glowColor: Entities.getBossColor(state.level),
             ...(bData.open !== undefined ? { open: !!bData.open } : {}),
+            ...(bData.weld !== undefined
+              ? { bossId: 'dockcrane', weld: bData.weld, weldX: bData.weldX, weldDir: bData.weldDir, side: bData.side }
+              : {}),
           },
           'boss',
         );
@@ -1451,6 +1455,8 @@ export function applyGameStateSnapshot(snapshot) {
         existing.y = bData.y;
         existing.hp = bData.hp;
         if (bData.open !== undefined) existing.open = !!bData.open;
+        if (bData.weld !== undefined)
+          Object.assign(existing, { weld: bData.weld, weldX: bData.weldX, weldDir: bData.weldDir });
         setInterpolationTarget(existing, bData.x, bData.y);
       }
       showStun(existing, bData);

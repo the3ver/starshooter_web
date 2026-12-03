@@ -11,6 +11,7 @@ import * as Chain from './chain.js';
 import * as Rock from './rock.js';
 import * as Shockwave from './shockwave.js';
 import * as IslandBoss from './island-boss.js';
+import * as DockCrane from './dockcrane.js';
 import * as Level from './level.js';
 import { getShipSvgContent } from './display-dom-objects.js';
 // Ship SVG for hangar and cutscene (same template as in the game)
@@ -844,6 +845,7 @@ export function restartGame() {
   clearArray(arrays.rock);
   Rock.reset();
   IslandBoss.reset();
+  DockCrane.reset();
   Level.resetTheme();
   clearArray(arrays.sniperGrenades);
 

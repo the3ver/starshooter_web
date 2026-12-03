@@ -56,9 +56,11 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('Level plan: rock levels end with the island boss, the others with the standard boss', async ({ page }) => {
-  const r = await page.evaluate(() => [3, 4, 5, 6].map(l => window.__ib.Level.levelPlan(l).boss));
-  expect(r).toEqual(['standard', 'island', 'standard', 'island']);
+test('Level plan: rock levels end with the island boss, scrapyard with the dock crane, the others standard', async ({
+  page,
+}) => {
+  const r = await page.evaluate(() => [3, 4, 5, 6, 7].map(l => window.__ib.Level.levelPlan(l).boss));
+  expect(r).toEqual(['standard', 'island', 'dockcrane', 'island', 'standard']);
 });
 
 test('Standard boss: shooting it down ends the level and drops three rewards', async ({ page }) => {

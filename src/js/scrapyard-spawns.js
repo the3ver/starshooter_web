@@ -83,15 +83,20 @@ export function anchorAt(f) {
   };
 }
 
-export function createSwarm(count = SWARM_MIN + Math.floor(Math.random() * (SWARM_MAX - SWARM_MIN + 1))) {
+// Swarm with its anchor at baseX/startY (default: random x above the field; the dock crane bay passes its exit)
+export function createSwarm(
+  count = SWARM_MIN + Math.floor(Math.random() * (SWARM_MAX - SWARM_MIN + 1)),
+  anchorX = null,
+  startY = -40,
+) {
   const b = config.playfieldWidth;
   const halfWidth = ((count - 1) / 2) * SLOT_DX + ANCHOR_SWING + SIZE.drone;
-  const baseX = halfWidth + Math.random() * Math.max(0, b - 2 * halfWidth);
+  const baseX = anchorX ?? halfWidth + Math.random() * Math.max(0, b - 2 * halfWidth);
   const swarmId = newId('s');
   const list = [];
   for (let slot = 0; slot < count; slot++) {
     const f = baseValues('drone', 0, 0);
-    Object.assign(f, { swarmId, slot, count, baseX, startY: -40, phase: 'formation', dive: false, open: false });
+    Object.assign(f, { swarmId, slot, count, baseX, startY, phase: 'formation', dive: false, open: false });
     placeInFormation(f);
     arrays.enemies.push(Display.create(f, 'enemy'));
     list.push(f);

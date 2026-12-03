@@ -70,6 +70,7 @@ const MODULE_STATUS = {
   },
   'rock.js': { lets: ['last', 'queue', 'speed'], reason: 'Rock.reset() in restartGame' },
   'island-boss.js': { lets: ['boss'], reason: 'IslandBoss.reset() in restartGame' },
+  'dockcrane.js': { lets: ['crane'], reason: 'DockCrane.reset() in restartGame' },
   'level.js': { lets: ['currentTheme'], reason: 'Level.setzeThemaZurueck() in restartGame' },
   'loop.js': {
     lets: ['worldStep', 'lastTimestamp', 'timeAccountMs'],

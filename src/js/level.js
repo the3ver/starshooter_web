@@ -7,6 +7,7 @@ import * as Growths from './growths.js';
 import * as Installations from './installations.js';
 import * as Display from './display.js';
 import * as IslandBoss from './island-boss.js';
+import * as DockCrane from './dockcrane.js';
 import { manageBioSpawns } from './bio-creatures.js';
 import { manageScrapyardSpawns } from './scrapyard-spawns.js';
 
@@ -54,14 +55,16 @@ export function levelPlan(level) {
     enemyStart: bio || scrapyard ? BIO_ENEMY_START : Math.max(600, 1200 - tier * 100),
     enemyRate: Math.max(120, 300 - tier * 30),
     bossFrame: LEVEL_DURATION,
-    boss: isRockLevel(level) ? 'island' : 'standard',
+    boss: bio ? 'island' : scrapyard ? 'dockcrane' : 'standard',
     spawner: bio ? 'bio' : scrapyard ? 'scrapyard' : 'standard',
   };
 }
 
 // Create the level's boss (after the boss warning)
 export function startBoss() {
-  if (levelPlan(state.level).boss === 'island') IslandBoss.create();
+  const boss = levelPlan(state.level).boss;
+  if (boss === 'island') IslandBoss.create();
+  else if (boss === 'dockcrane') DockCrane.create();
   else Entities.createBoss();
 }
 

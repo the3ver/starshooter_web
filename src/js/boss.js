@@ -7,6 +7,7 @@ import * as Display from './display.js';
 import { createParticles } from './particles.js';
 import { createEffect } from './effects.js';
 import * as IslandBoss from './island-boss.js';
+import * as DockCrane from './dockcrane.js';
 
 const BOSS_HACK_FROM_LEVEL = 5;
 const BOSS_HACK_INTERVAL = 300; // 5 s
@@ -14,6 +15,7 @@ const BOSS_HACK_INTERVAL_ENRAGE = 180; // 3 s
 
 export function updateBosses() {
   IslandBoss.update();
+  DockCrane.update();
   for (let i = arrays.bosses.length - 1; i >= 0; i--) {
     let b = arrays.bosses[i];
     if (!b) break;
@@ -21,6 +23,11 @@ export function updateBosses() {
     if (b.bossType === 'eye') {
       // Island boss: eyes sit in the body (rock), no movement of their own, no ram damage
       IslandBoss.updateEye(b, stunned);
+      continue;
+    }
+    if (DockCrane.isCranePart(b)) {
+      // Dock crane: own movement and attacks, no ram damage
+      DockCrane.updatePart(b, stunned);
       continue;
     }
     if (b.phase === 'entry') {
