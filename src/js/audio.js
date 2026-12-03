@@ -1231,3 +1231,99 @@ export function playReflect() {
   osc.start(now);
   osc.stop(now + duration);
 }
+
+// Scrapyard turret charge-up whine when visor locks on
+export function playTurretCharge() {
+  recordSound('turretCharge');
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+  const now = ctx.currentTime;
+  const duration = 0.18;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(260, now);
+  osc.frequency.exponentialRampToValueAtTime(720, now + duration);
+  gain.gain.setValueAtTime(0.04, now);
+  gain.gain.linearRampToValueAtTime(0.14, now + duration * 0.7);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(now);
+  osc.stop(now + duration);
+}
+
+// Scrapyard laser gate warning double beep
+export function playGateWarn() {
+  recordSound('gateWarn');
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+  const now = ctx.currentTime;
+  [0, 0.08].forEach(offset => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(880, now + offset);
+    gain.gain.setValueAtTime(0.1, now + offset);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.05);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now + offset);
+    osc.stop(now + offset + 0.05);
+  });
+}
+
+// Scrapyard laser gate beam ignition buzz
+export function playGateOn() {
+  recordSound('gateOn');
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+  const now = ctx.currentTime;
+  const duration = 0.22;
+  [190, 620].forEach((freq, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.75, now + duration);
+    gain.gain.setValueAtTime(idx === 0 ? 0.16 : 0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(now);
+    osc.stop(now + duration);
+  });
+}
+
+// Scrapyard electromagnet activation hum
+export function playMagnetHum() {
+  recordSound('magnetHum');
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+  const now = ctx.currentTime;
+  const duration = 0.28;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(95, now);
+  osc.frequency.linearRampToValueAtTime(125, now + duration * 0.5);
+  osc.frequency.linearRampToValueAtTime(90, now + duration);
+  gain.gain.setValueAtTime(0.16, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  osc.connect(gain);
+  gain.connect(masterGain);
+  osc.start(now);
+  osc.stop(now + duration);
+}

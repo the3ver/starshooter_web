@@ -35,12 +35,31 @@ function showStun(o) {
   o.el.classList.toggle('betaeubt', o.stunned > 0);
 }
 
+// Laser gate: toggle warn/active state classes; draw the beam from the left emitter (x < partner.x)
+// along its rotated local +Y axis (rot = -90 points right) up to the partner center
+function drawGateBeam(f) {
+  f.el.classList.toggle('gate-warn', f.gate === 1);
+  f.el.classList.toggle('gate-an', f.gate === 2);
+  const beam = f.el.querySelector('.gate-strahl');
+  if (!beam) return;
+  if (f.gate > 0 && f.gateId) {
+    const partner = arrays.enemies.find(o => o !== f && o.pattern === 'gate' && o.gateId === f.gateId);
+    if (partner && f.x < partner.x) {
+      const span = partner.x + (partner.size || 26) / 2 - (f.x + (f.size || 26) / 2);
+      beam.style.height = Math.max(0, span) + 'px';
+      return;
+    }
+  }
+  beam.style.height = '0px';
+}
+
 // Enemy: shield visible while shieldHp > 0, cling-on flames only after detaching
 function drawEnemy(f) {
   drawObject(f);
   showStun(f);
   if (f.open !== undefined) f.el.classList.toggle('offen', !!f.open);
   if (f.pattern === 'reflector') f.el.classList.toggle('reflector-flash', f.reflectFlash > 0);
+  if (f.pattern === 'gate') drawGateBeam(f);
   if (f.shieldEl && !(f.shieldHp > 0)) {
     f.shieldEl.remove();
     f.shieldEl = null;
@@ -158,9 +177,13 @@ function drawLaser(l) {
   if (l.color) setColor(l, l.color);
 }
 
-// Enemy projectiles: parried by the Gleve (harmless) orange
+// Enemy projectiles: parried by the Gleve (harmless) orange; turretShot switches class if set after create
 function drawProjectile(o) {
   drawObject(o);
+  if (o.turretShot && !o.el.classList.contains('geschuetz-schuss')) {
+    o.el.classList.remove('feind-laser');
+    o.el.classList.add('geschuetz-schuss');
+  }
   if (o.harmless && !o.el.classList.contains('gleve-pariert')) {
     o.el.classList.add('gleve-pariert');
     setColor(o, SWEEP_PARRY_COLOR);

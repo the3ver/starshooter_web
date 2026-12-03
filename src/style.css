@@ -1250,6 +1250,18 @@ body {
   z-index: 8;
 }
 
+.geschuetz-schuss {
+  position: absolute;
+  width: 6px;
+  height: 13px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #fff3b0, #ff9f1a);
+  border: 1px solid #ffd27a;
+  box-sizing: border-box;
+  z-index: 8;
+  pointer-events: none;
+}
+
 .spore {
   position: absolute;
   width: 10px;
@@ -1315,6 +1327,79 @@ body {
 
 .feind-schiff.offen .bluete-mund {
   fill: #fff3b0;
+}
+
+/* Schrottwerft-Installationen: Geschuetzturm, Laserzaun, Magnetkran */
+.geschuetz-visier {
+  transition: fill 0.12s;
+}
+
+.feind-schiff.offen .geschuetz-visier {
+  fill: #ffe066;
+}
+
+.gate-kern {
+  transition: fill 0.12s;
+}
+
+.feind-schiff.gate-warn .gate-kern {
+  fill: #ff9f43;
+}
+
+.feind-schiff.gate-an .gate-kern {
+  fill: #fff0cc;
+}
+
+.gate-strahl {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.feind-schiff.gate-warn .gate-strahl {
+  display: block;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, #ff9f43 0 6px, transparent 6px 12px);
+  animation: gateWarnBlink 0.25s steps(2) infinite;
+}
+
+.feind-schiff.gate-an .gate-strahl {
+  display: block;
+  width: 6px;
+  background: linear-gradient(to right, #ff3b3b, #fff2cc 50%, #ff3b3b);
+  box-shadow: 0 0 8px #ff3b3b;
+}
+
+@keyframes gateWarnBlink {
+  0% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 0.95;
+  }
+}
+
+.magnet-feld {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.feind-schiff.offen .magnet-feld {
+  opacity: 0.9;
+  animation: magnetPuls 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes magnetPuls {
+  0% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 .hack-projektil {
