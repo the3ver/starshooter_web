@@ -55,7 +55,7 @@ export function checkStand() {
   try {
     saved = JSON.parse(readFileSync(STATE_FILE, 'utf8'));
   } catch {
-    /* erster Lauf */
+    /* first run */
   }
   if (saved.green === print) return { green: true, output: '', attempts: 0 };
 

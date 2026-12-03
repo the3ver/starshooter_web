@@ -68,6 +68,43 @@ test('Check state lies in the git directory of the working tree, not in the work
   expect(path.relative(gitDir, file)).toBe('agent-check-state.json');
 });
 
+// Real git commit through .githooks in a temporary repository: red check = no commit, green = commit.
+// Counter-check: without core.hooksPath the red commit goes through (asserted below).
+test('Pre-commit hook blocks a real git commit while the check is red', () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'hook-repo-'));
+  // Inside a git hook git sets GIT_DIR, GIT_INDEX_FILE and more; inherited, they would point these
+  // commands at the real repository (it once turned it bare). Only the temporary repo may be touched.
+  const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')));
+  const git = (args, env = {}) => spawnSync('git', args, { cwd: repo, encoding: 'utf8', env: { ...cleanEnv, ...env } });
+  for (const file of ['.githooks/pre-commit', 'scripts/pre-commit.mjs', 'scripts/check-state.mjs']) {
+    fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
+    fs.copyFileSync(path.join(ROOT, file), path.join(repo, file));
+  }
+  git(['init', '-q']);
+  git(['config', 'user.email', 'test@example.invalid']);
+  git(['config', 'user.name', 'test']);
+  fs.writeFileSync(path.join(repo, 'scripts', 'a.js'), '1\n');
+  git(['add', '-A']);
+  const red = { CHECK_COMMAND: 'echo CHECK FAILED: tests; exit 1', CHECK_STATE_FILE: newStandFile() };
+  const commitCount = () => git(['rev-list', '--count', '--all']).stdout.trim() || '0';
+
+  // counter-check: no hooks path, the red commit goes through
+  expect(git(['commit', '-qm', 'without hook'], red).status).toBe(0);
+  expect(commitCount()).toBe('1');
+
+  git(['config', 'core.hooksPath', '.githooks']);
+  fs.writeFileSync(path.join(repo, 'scripts', 'a.js'), '2\n');
+  git(['add', '-A']);
+  const blocked = git(['commit', '-qm', 'red'], red);
+  expect(blocked.status).not.toBe(0);
+  expect(blocked.stderr).toContain('BLOCKED');
+  expect(commitCount()).toBe('1');
+
+  const green = { CHECK_COMMAND: 'echo CHECK OK', CHECK_STATE_FILE: newStandFile() };
+  expect(git(['commit', '-qm', 'green'], green).status).toBe(0);
+  expect(commitCount()).toBe('2');
+});
+
 test('Commit gate is wired as a git hook for everyone, not as an agent hook', () => {
   expect(fs.readFileSync(path.join(ROOT, '.githooks', 'pre-commit'), 'utf8')).toContain('node scripts/pre-commit.mjs');
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));

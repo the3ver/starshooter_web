@@ -6,3 +6,5 @@ dump*.py
 .wrangler/
 worker/.wrangler/
 balancing/ergebnisse/
+# Local state of older hook versions (safe to delete; the check state now lives in the git directory)
+.claude/.check-*.json
