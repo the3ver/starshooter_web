@@ -131,7 +131,7 @@ function clamp(p) {
   return { ...p, l, r, inner: p.ib > 0 ? p.inner : b / 2, ib: p.ib };
 }
 
-function nextPoint(active) {
+function nextPoint(active, sections) {
   if (!active) {
     // Runout: walls and island shrink to zero
     return {
@@ -142,8 +142,8 @@ function nextPoint(active) {
     };
   }
   if (!queue.length) {
-    const name = SECTION_NAMES[Math.floor(Math.random() * SECTION_NAMES.length)];
-    queue = SECTIONS[name]();
+    const names = Object.keys(sections);
+    queue = sections[names[Math.floor(Math.random() * names.length)]]();
   }
   return clamp(queue.shift());
 }
@@ -152,8 +152,9 @@ function isEmpty(p) {
   return p.l <= 0 && p.r <= 0 && p.ib <= 0;
 }
 
-// Supply at the top: active = level running (sections), otherwise runout to the empty profile, then nothing more
-export function createSupply(active = true) {
+// Supply at the top: active = level running (sections), otherwise runout to the empty profile, then nothing more.
+// sections: the section set to draw from (terrain of the level)
+export function createSupply(active = true, sections = SECTIONS) {
   if (!last) {
     if (!active) return;
     last = { ...EMPTY, inner: config.playfieldWidth / 2 };
@@ -162,7 +163,7 @@ export function createSupply(active = true) {
   let topmost = arrays.rock.reduce((min, s) => Math.min(min, s.y), Infinity);
   if (topmost === Infinity) topmost = 0;
   while (topmost > -SEGMENT_HEIGHT) {
-    const top = nextPoint(active);
+    const top = nextPoint(active, sections);
     const y = topmost - SEGMENT_HEIGHT;
     arrays.rock.push(Display.create({ id: newId('fe'), x: 0, y, top, bottom: last }, 'rock'));
     last = top;
@@ -250,17 +251,21 @@ function checkPlayer(pState, key) {
   if (pushOut(pState)) Utils.playerHit({ x: pState.x, y: pState.y, color: '#8a7aa0' }, false, key);
 }
 
-// Online: segments as text "l r im ib,l r im ib" (top, bottom), integers
-// Bone segments (island boss) carry a fifth number 1 at the top point
+// Online: segments as text "l r im ib,l r im ib" (top, bottom), integers.
+// A point with a marker (bone of the island boss) carries the marker's code as fifth number
+const MARKERS = ['bone'];
 export function profileAsText(s) {
-  const t = p => [p.l, p.r, p.inner, p.ib].map(v => Math.round(v)).join(' ') + (p.bone ? ' 1' : '');
+  const t = p => {
+    const marker = MARKERS.findIndex(m => p[m]) + 1;
+    return [p.l, p.r, p.inner, p.ib].map(v => Math.round(v)).join(' ') + (marker ? ' ' + marker : '');
+  };
   return `${t(s.top)},${t(s.bottom)}`;
 }
 
 export function profileFromText(text) {
   const [top, bottom] = text.split(',').map(part => {
-    const [l, r, inner, ib, bone] = part.split(' ').map(Number);
-    return bone ? { l, r, inner, ib, bone: true } : { l, r, inner, ib };
+    const [l, r, inner, ib, marker] = part.split(' ').map(Number);
+    return marker ? { l, r, inner, ib, [MARKERS[marker - 1]]: true } : { l, r, inner, ib };
   });
   return { top, bottom };
 }

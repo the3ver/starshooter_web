@@ -20,6 +20,8 @@ export function isRockLevel(level) {
 
 // Opponent spawner per level kind (plan field spawner)
 const SPAWNER = { standard: manageEnemySpawns, bio: manageBioSpawns };
+// Section sets of the rock walls per terrain (plan field terrain)
+const TERRAIN = { rock: Rock.SECTIONS };
 
 // Rock levels (biozone): own opponent mix of chains and creatures, earlier start, half as many asteroids
 export const BIO_ENEMY_START = 300;
@@ -33,6 +35,8 @@ export function levelPlan(level) {
   return {
     theme: isRockLevel(level) ? 'biozone' : 'standard',
     rock: isRockLevel(level),
+    terrain: 'rock', // section set of the rock walls (rock: true)
+    installations: bio ? 'bio' : null, // what grows on the rock edges
     // [fromFrame, cadence]: the last entry with fromFrame < frame applies
     asteroidsCadence: [
       [0, asteroidsStart * factor],
@@ -86,8 +90,8 @@ export function levelStep() {
   if (frame > plan.enemyStart && frame % plan.enemyRate === 0) SPAWNER[plan.spawner]();
   if (plan.rock) {
     const supply = frame < plan.bossFrame - ROCK_RUNOUT;
-    Rock.createSupply(supply);
-    if (supply) Growths.regrow(frame);
+    Rock.createSupply(supply, TERRAIN[plan.terrain]);
+    if (supply && plan.installations === 'bio') Growths.regrow(frame);
   }
 
   if (frame === plan.bossFrame && !state.bossWarningActive) {
