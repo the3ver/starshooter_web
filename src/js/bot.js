@@ -295,13 +295,13 @@ let sniperMineStop = false; // The missile key is held to place mines
 let sniperMineSteps = 0; // hold time so far for the mines
 const sniperBeforeDist = new WeakMap(); // last distance of enemies/asteroids to the ship (to detect an approach)
 
-// Stand below the target so the crosshair lies on it (bosses: just above the bottom edge, their box is big)
+// Stand below the target so the crosshair lies on it (large bosses: slightly below center; small boss parts: center)
 function sniperMovement(p2, target, cx, cy, targetX) {
   let moveX = 0;
   let moveY = 0;
   const dx = targetX - cx;
   if (Math.abs(dx) > SNIPER_TOLERANCE) moveX = dx > 0 ? 0.8 : -0.8;
-  const crossY = target.isBoss ? target.bottom - 0.3 * target.size : target.y;
+  const crossY = target.isBoss && target.size >= 80 ? target.bottom - 0.3 * target.size : target.y;
   const halfSize = config.playerSize / 2;
   // Ship top edge = center - halfSize; the crosshair lies CROSSHAIR_DISTANCE above it (clamped at 0 at the top)
   const idealCy = Math.max(
@@ -398,14 +398,15 @@ function updateSniperWeapons(p2) {
     sniperHoldTime++;
     let release = offline || sniperMode === 'tap';
     if (sniperMode === 'charge') {
-      const bossNear =
-        bossInCircle ||
-        Sniper.targetInCircle(cross.x, cross.y, radius * Sniper.MAX_RADIUS_FACTOR).some(z => arrays.bosses.includes(z));
-      // Fully charged (or energy used up except for the shot) or boss gone: release
+      const currentRadius = radius * Sniper.radiusFactor(p2.sniperCharge || 0);
+      const bossInCurrent =
+        bossInCircle || Sniper.targetInCircle(cross.x, cross.y, currentRadius).some(z => arrays.bosses.includes(z));
+      // Fully charged, energy almost spent, or moving boss about to leave the current hit circle: fire while it still hits
       if (
         p2.sniperFull ||
         (p2.sniperCharge || 0) >= Sniper.CHARGE_FULL ||
-        !bossNear ||
+        !bossInCircle ||
+        !bossInCurrent ||
         sniperHoldTime > Sniper.CHARGE_FULL + 15 ||
         energy < Sniper.SHOT_ENERGY + 1
       )
@@ -420,8 +421,13 @@ function updateSniperWeapons(p2) {
     p2.botFireLaser = false;
     if (!offline && p2.sniperCooldown <= 0) {
       if (bossInCircle) {
-        if (energy >= chargingEnergy) {
+        const smallBoss = inCircle.some(z => arrays.bosses.includes(z) && (z.size || 100) < 80);
+        if (!smallBoss && energy >= chargingEnergy) {
           sniperMode = 'charge';
+          sniperHoldTime = 0;
+          p2.botFireLaser = true;
+        } else if (energy >= Sniper.SHOT_ENERGY) {
+          sniperMode = 'tap';
           sniperHoldTime = 0;
           p2.botFireLaser = true;
         }

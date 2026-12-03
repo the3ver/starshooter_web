@@ -1338,19 +1338,19 @@ body {
   fill: #ffe066;
 }
 
-.gate-kern {
+.zaun-kern {
   transition: fill 0.12s;
 }
 
-.feind-schiff.gate-warn .gate-kern {
+.feind-schiff.zaun-warnung .zaun-kern {
   fill: #ff9f43;
 }
 
-.feind-schiff.gate-an .gate-kern {
+.feind-schiff.zaun-an .zaun-kern {
   fill: #fff0cc;
 }
 
-.gate-strahl {
+.zaun-strahl {
   display: none;
   position: absolute;
   left: 50%;
@@ -1360,14 +1360,14 @@ body {
   z-index: 1;
 }
 
-.feind-schiff.gate-warn .gate-strahl {
+.feind-schiff.zaun-warnung .zaun-strahl {
   display: block;
   width: 2px;
   background: repeating-linear-gradient(to bottom, #ff9f43 0 6px, transparent 6px 12px);
   animation: gateWarnBlink 0.25s steps(2) infinite;
 }
 
-.feind-schiff.gate-an .gate-strahl {
+.feind-schiff.zaun-an .zaun-strahl {
   display: block;
   width: 6px;
   background: linear-gradient(to right, #ff3b3b, #fff2cc 50%, #ff3b3b);
@@ -1476,8 +1476,8 @@ body {
   animation: gateWarnBlink 0.22s steps(2) infinite;
 }
 
-.boss-schiff.kran-telegraph.kran-dir-rechts .kran-laser::after,
-.boss-schiff.kran-telegraph.kran-dir-links .kran-laser::after {
+.boss-schiff.kran-telegraph.kran-richtung-rechts .kran-laser::after,
+.boss-schiff.kran-telegraph.kran-richtung-links .kran-laser::after {
   content: '';
   position: absolute;
   top: 24px;
@@ -1487,12 +1487,12 @@ body {
   border-bottom: 7px solid transparent;
 }
 
-.boss-schiff.kran-telegraph.kran-dir-rechts .kran-laser::after {
+.boss-schiff.kran-telegraph.kran-richtung-rechts .kran-laser::after {
   left: 6px;
   border-left: 10px solid #ffd24d;
 }
 
-.boss-schiff.kran-telegraph.kran-dir-links .kran-laser::after {
+.boss-schiff.kran-telegraph.kran-richtung-links .kran-laser::after {
   right: 6px;
   border-right: 10px solid #ffd24d;
 }

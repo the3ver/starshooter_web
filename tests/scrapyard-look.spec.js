@@ -240,13 +240,13 @@ test('Laser gate draws warning and active beam from left emitter to partner and 
     arrays.enemies.push(left, right);
     Display.drawWorld();
 
-    const beamL = left.el.querySelector('.gate-strahl');
-    const beamR = right.el.querySelector('.gate-strahl');
+    const beamL = left.el.querySelector('.zaun-strahl');
+    const beamR = right.el.querySelector('.zaun-strahl');
     const off = {
       heightL: beamL.style.height,
       displayL: getComputedStyle(beamL).display,
-      warn: left.el.classList.contains('gate-warn'),
-      on: left.el.classList.contains('gate-an'),
+      warn: left.el.classList.contains('zaun-warnung'),
+      on: left.el.classList.contains('zaun-an'),
     };
 
     left.gate = 1;
@@ -256,8 +256,8 @@ test('Laser gate draws warning and active beam from left emitter to partner and 
       heightL: beamL.style.height,
       heightR: beamR.style.height,
       displayL: getComputedStyle(beamL).display,
-      warnL: left.el.classList.contains('gate-warn'),
-      warnR: right.el.classList.contains('gate-warn'),
+      warnL: left.el.classList.contains('zaun-warnung'),
+      warnR: right.el.classList.contains('zaun-warnung'),
     };
 
     left.gate = 2;
@@ -265,8 +265,8 @@ test('Laser gate draws warning and active beam from left emitter to partner and 
     Display.drawWorld();
     const active = {
       heightL: beamL.style.height,
-      onL: left.el.classList.contains('gate-an'),
-      warnL: left.el.classList.contains('gate-warn'),
+      onL: left.el.classList.contains('zaun-an'),
+      warnL: left.el.classList.contains('zaun-warnung'),
     };
 
     // Removing the partner must immediately collapse the beam
@@ -590,7 +590,7 @@ test('Dock crane core opens shutters on open, renders gantry portal, and draws t
       openClass: core.el.classList.contains('offen'),
       coreFill: getComputedStyle(coreDot).fill,
       telegraphClass: core.el.classList.contains('kran-telegraph'),
-      dirRight: core.el.classList.contains('kran-dir-rechts'),
+      dirRight: core.el.classList.contains('kran-richtung-rechts'),
       laserLeft: laser.style.left,
       laserTop: laser.style.top,
       laserHeight: laser.style.height,
@@ -726,4 +726,53 @@ test('Bot ignores closed crane core, targets open core, and dodges behind sweepi
   expect(r.dodgeBehindLeftSweep).toBeGreaterThan(0);
   expect(r.safeBehind).toBe(0);
   expect(r.liveWeldDx).toBeLessThan(0);
+});
+
+test('Spectre bot deals substantial damage to the dock crane in live simulation', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const Loop = await import('./js/loop.js');
+    const Utils = await import('./js/utils.js');
+    const DockCrane = await import('./js/dockcrane.js');
+    const Sniper = await import('./js/sniper.js');
+    const Bot = await import('./js/bot.js');
+    const { state, arrays } = await import('./js/state.js');
+
+    let seed = 42;
+    Math.random = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+
+    Utils.setGameMode('coop');
+    Utils.restartGame();
+    Utils.applyPlayfieldWidth('coop');
+    state.gameRunning = true;
+    state.godMode = true;
+    state.level = 5;
+    state.frameCounter = 1;
+    state.p2IsBot = true;
+    state.p2BotDifficulty = 'hard';
+    const p2 = state.p2;
+    p2.selectedShipModel = 'sniper';
+    p2.laserTier = 1;
+    p2.energy = 50;
+    p2.maxEnergy = 50;
+    p2.x = 285;
+    p2.y = 350;
+    Sniper.reset(p2);
+    Bot.resetBot();
+
+    DockCrane.create();
+    const initialHp = arrays.bosses.reduce((sum, b) => sum + b.hp, 0);
+    for (let i = 0; i < 600; i++) {
+      Loop.simulationStep();
+    }
+    const remainingHp = arrays.bosses.reduce((sum, b) => sum + Math.max(0, b.hp), 0);
+    return { initialHp, remainingHp, damage: initialHp - remainingHp };
+  });
+
+  expect(r.initialHp).toBeGreaterThan(0);
+  expect(r.damage).toBeGreaterThan(150);
 });

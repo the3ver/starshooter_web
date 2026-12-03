@@ -149,12 +149,12 @@ const INSTALLATION_SVG = {
       <circle cx="23.5" cy="7.5" r="1.1" fill="#7d8e9e"/>
     </svg>`,
   gate: () => `
-    <div class="gate-strahl"></div>
+    <div class="zaun-strahl"></div>
     <svg viewBox="0 0 26 26" style="position: absolute; width: 100%; height: 100%; overflow: visible; z-index: 2;">
       <rect x="4" y="0" width="18" height="10" rx="2" fill="#3a4958" stroke="#182028" stroke-width="1.3"/>
       <path d="M5 9 L9 22 L12 22 L10 10 Z M21 9 L17 22 L14 22 L16 10 Z" fill="#64788c" stroke="#182028" stroke-width="1"/>
       <rect x="6" y="2" width="14" height="3" fill="#e0a81e"/>
-      <circle class="gate-kern" cx="13" cy="13" r="4" fill="#6b1d1d" stroke="#182028" stroke-width="1"/>
+      <circle class="zaun-kern" cx="13" cy="13" r="4" fill="#6b1d1d" stroke="#182028" stroke-width="1"/>
     </svg>`,
   magnet: () => `
     <svg viewBox="0 0 32 32" style="position: absolute; width: 100%; height: 100%; overflow: visible;">
