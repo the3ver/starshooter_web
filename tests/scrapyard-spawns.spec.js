@@ -207,6 +207,7 @@ test('Sounds: one dive sound per swarm, the tug horn when it appears', async ({ 
   expect(r).toEqual({ dive: 1, horn: 1 });
 });
 
+// Counter-check 2026-12-03: without 'tug' in the list this test is red
 test('Own fire patterns cover all installations and scrapyard opponents', async ({ page }) => {
   const r = await page.evaluate(async () => {
     const I = await import('./js/installations.js');

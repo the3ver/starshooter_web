@@ -728,6 +728,7 @@ test('Bot ignores closed crane core, targets open core, and dodges behind sweepi
   expect(r.liveWeldDx).toBeLessThan(0);
 });
 
+// Counter-check 2026-12-03: with bot.js before the fix (461b4d1) the damage was 120, the test red
 test('Spectre bot deals substantial damage to the dock crane in live simulation', async ({ page }) => {
   const r = await page.evaluate(async () => {
     const Loop = await import('./js/loop.js');

@@ -398,15 +398,11 @@ function updateSniperWeapons(p2) {
     sniperHoldTime++;
     let release = offline || sniperMode === 'tap';
     if (sniperMode === 'charge') {
-      const currentRadius = radius * Sniper.radiusFactor(p2.sniperCharge || 0);
-      const bossInCurrent =
-        bossInCircle || Sniper.targetInCircle(cross.x, cross.y, currentRadius).some(z => arrays.bosses.includes(z));
-      // Fully charged, energy almost spent, or moving boss about to leave the current hit circle: fire while it still hits
+      // Fully charged, energy almost spent, or the moving boss left the base hit circle: fire now
       if (
         p2.sniperFull ||
         (p2.sniperCharge || 0) >= Sniper.CHARGE_FULL ||
         !bossInCircle ||
-        !bossInCurrent ||
         sniperHoldTime > Sniper.CHARGE_FULL + 15 ||
         energy < Sniper.SHOT_ENERGY + 1
       )
