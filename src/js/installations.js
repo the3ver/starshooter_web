@@ -142,7 +142,7 @@ function updateTurret(f) {
     f.phaseTimer = 0;
   }
   if (f.phase === 'salvo' && f.phaseTimer <= 0) {
-    Entities.createEnemyLaser(m.x - 2, m.y, target.x, target.y).turretShot = true;
+    Entities.createEnemyLaser(m.x - 2, m.y, target.x, target.y, { turretShot: true });
     f.salvoLeft--;
     f.phaseTimer = TURRET_SALVO_GAP;
     if (f.salvoLeft <= 0) {

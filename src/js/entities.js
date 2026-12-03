@@ -338,7 +338,8 @@ export function createHackProjectile(fx, fy, targetX, targetY, source = null) {
   );
 }
 
-export function createEnemyLaser(fx, fy, targetX = null, targetY = null) {
+// extra: additional model fields known before the display element is built (e.g. turretShot)
+export function createEnemyLaser(fx, fy, targetX = null, targetY = null, extra = {}) {
   Audio.playEnemyLaser();
   let vx = 0;
   let vy = 7;
@@ -353,7 +354,10 @@ export function createEnemyLaser(fx, fy, targetX = null, targetY = null) {
     }
     rot = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
   }
-  const laser = Display.create({ id: newId('fl'), x: fx, y: fy, vx, vy, width: 4, height: 15, rot }, 'enemyLaser');
+  const laser = Display.create(
+    { id: newId('fl'), x: fx, y: fy, vx, vy, width: 4, height: 15, rot, ...extra },
+    'enemyLaser',
+  );
   arrays.enemyLaserArray.push(laser);
   return laser;
 }
