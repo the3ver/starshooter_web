@@ -77,6 +77,44 @@ body {
   }
 }
 
+/* Thema Schrottwerft: dunkles Industrie-Blau/Grau mit langsam treibendem Traegergitter */
+#spielfeld.thema-scrapyard {
+  background-color: #0b1118;
+}
+
+#spielfeld.thema-scrapyard::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -200px;
+  width: 100%;
+  height: calc(100% + 200px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='none' stroke='%232e4257' stroke-width='1.5'%3E%3Cpath d='M0 0 H200 M0 100 H200 M0 0 V200 M100 0 V200'/%3E%3Cpath d='M0 0 L100 100 M100 0 L0 100 M100 100 L200 200 M200 100 L100 200' stroke='%23223344' stroke-width='1'/%3E%3C/g%3E%3Cg fill='%23466078'%3E%3Ccircle cx='8' cy='8' r='2'/%3E%3Ccircle cx='92' cy='8' r='2'/%3E%3Ccircle cx='108' cy='108' r='2'/%3E%3Ccircle cx='192' cy='108' r='2'/%3E%3Ccircle cx='8' cy='108' r='2'/%3E%3Ccircle cx='108' cy='8' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.28;
+  z-index: 0;
+  pointer-events: none;
+  animation: scrapyardDrift 8s linear infinite;
+}
+
+#spielfeld.thema-scrapyard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(6, 12, 20, 0.6) 100%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+@keyframes scrapyardDrift {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(200px);
+  }
+}
+
 #spielfeld.mode-coop {
   width: 600px;
 }
@@ -2972,6 +3010,10 @@ body {
   fill: url(#fels-steine);
 }
 
+.fels-traeger {
+  fill: url(#fels-stahl);
+}
+
 .fels-kante {
   fill: none;
   stroke: #1d1a2e;
@@ -2983,6 +3025,27 @@ body {
 .fels-knochen + .fels-kante,
 .fels-knochen ~ .fels-kante {
   stroke: #7d6c4a;
+}
+
+.fels-traeger + .fels-kante,
+.fels-traeger ~ .fels-kante {
+  stroke: #111820;
+}
+
+.traeger-streifen {
+  fill: url(#traeger-warn);
+}
+
+.traeger-strebe {
+  stroke: #5a7086;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+.traeger-licht {
+  fill: #ff8c1a;
+  stroke: #ffd27a;
+  stroke-width: 0.8;
 }
 
 .fels-knoten {
