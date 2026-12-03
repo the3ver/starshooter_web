@@ -930,7 +930,8 @@ export function serializeGameState() {
       x: a.x,
       y: a.y,
       size: a.size || 30,
-      isMagma: a.isMagma || a.isIndestructible || false,
+      isMagma: a.isMagma || (a.isIndestructible && !a.container) || false,
+      ...(a.container ? { container: true } : {}),
       isIndestructible: a.isIndestructible || false,
       carriesPowerup: a.carriesPowerup || false,
       color: a.color,
@@ -1396,6 +1397,7 @@ export function applyGameStateSnapshot(snapshot) {
             hp: aData.hp,
             maxHp: aData.maxHp,
             rot: aData.rot || 0,
+            ...(aData.container ? { container: true } : {}),
           },
           'asteroid',
         );

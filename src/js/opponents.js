@@ -6,6 +6,7 @@ import * as Display from './display.js';
 import * as Chain from './chain.js';
 import * as Growths from './growths.js';
 import * as Installations from './installations.js';
+import * as ScrapyardSpawns from './scrapyard-spawns.js';
 import * as BioCreature from './bio-creatures.js';
 
 export function manageEnemySpawns() {
@@ -248,7 +249,7 @@ export function tickStun(z) {
 }
 
 // Patterns with their own attack logic: no generic enemy laser
-const OWN_FIRE_PATTERNS = new Set(['hacker', 'reflector', ...Installations.KINDS]);
+const OWN_FIRE_PATTERNS = new Set(['hacker', 'reflector', ...Installations.KINDS, ...ScrapyardSpawns.PATTERNS]);
 
 export function updateEnemies() {
   for (let i = arrays.enemies.length - 1; i >= 0; i--) {
@@ -318,6 +319,8 @@ export function updateEnemies() {
       Growths.update(f);
     } else if (Installations.isInstallation(f)) {
       Installations.update(f);
+    } else if (ScrapyardSpawns.isScrapyardOpponent(f)) {
+      ScrapyardSpawns.update(f);
     } else if (BioCreature.isCreature(f)) {
       BioCreature.update(f);
     } else if (f.pattern === 'larva') {

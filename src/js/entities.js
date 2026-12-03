@@ -187,6 +187,11 @@ export function getEnemyColor(pattern = 'normal') {
   if (pattern === 'ballChain') return '#9b6ad0';
   if (pattern === 'crab') return '#d0532a';
   if (pattern === 'tentacler') return '#b06ad8';
+  if (pattern === 'turret') return '#d08a2a';
+  if (pattern === 'gate') return '#ff4040';
+  if (pattern === 'magnet') return '#5a8fd0';
+  if (pattern === 'drone') return '#c8d040';
+  if (pattern === 'tug') return '#e0a030';
   return '#9b59b6';
 }
 
@@ -333,7 +338,8 @@ export function createHackProjectile(fx, fy, targetX, targetY, source = null) {
   );
 }
 
-export function createEnemyLaser(fx, fy, targetX = null, targetY = null) {
+// extra: additional model fields known before the display element is built (e.g. turretShot)
+export function createEnemyLaser(fx, fy, targetX = null, targetY = null, extra = {}) {
   Audio.playEnemyLaser();
   let vx = 0;
   let vy = 7;
@@ -348,7 +354,10 @@ export function createEnemyLaser(fx, fy, targetX = null, targetY = null) {
     }
     rot = (Math.atan2(dy, dx) * 180) / Math.PI - 90;
   }
-  const laser = Display.create({ id: newId('fl'), x: fx, y: fy, vx, vy, width: 4, height: 15, rot }, 'enemyLaser');
+  const laser = Display.create(
+    { id: newId('fl'), x: fx, y: fy, vx, vy, width: 4, height: 15, rot, ...extra },
+    'enemyLaser',
+  );
   arrays.enemyLaserArray.push(laser);
   return laser;
 }

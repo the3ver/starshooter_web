@@ -64,8 +64,10 @@ const cases = [
   [1, 1300, 1, 0], // Mitteltakt 100
   [1, 1500, 1, 1], // Feindtakt 300
   [1, 2480, 1, 0], // Endtakt 80
-  [5, 900, 0, 1], // Asteroiden 80/60/40, Feinde ab 800 alle 180
-  [5, 960, 1, 0],
+  [7, 720, 1, 1], // Asteroiden 60/40/20, Feinde ab 600 alle 120
+  [7, 780, 1, 0],
+  [5, 540, 1, 1], // Schrottwerft: Asteroiden halb so oft (160), Feinde ab 300 alle 180; Zufall 0.99 = Schlepper + Container
+  [5, 640, 1, 0],
   [11, 600, 1, 0], // Untergrenzen 40/30/20, Feinde ab 600 alle 120 (Level 11: kein Fels-Level)
   [11, 720, 1, 1],
   [12, 600, 0, 1], // Fels-Level: Asteroiden halb so oft (80), Bio-Feinde ab 300 alle 120

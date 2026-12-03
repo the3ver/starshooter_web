@@ -23,6 +23,7 @@ import { checkPause } from './pause.js';
 import { levelStep, startBoss } from './level.js';
 import { updateRock } from './rock.js';
 import { pullAll as pullToMagnets } from './installations.js';
+import { releaseContainers } from './scrapyard-spawns.js';
 import { updateShockwaves } from './shockwave.js';
 
 // Existing exports stay reachable via loop.js
@@ -179,6 +180,7 @@ function simulate() {
 
   // --- 9.7 ENEMIES ---
   updateEnemies();
+  releaseContainers();
 
   // --- 9.8 ENEMY LASERS ---
   updateEnemyLaser();

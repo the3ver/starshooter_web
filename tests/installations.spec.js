@@ -259,3 +259,25 @@ test('Online: gate, gateId, side and turretShot reach the client; the client pre
   expect(r.turretShot).toBe(true);
   expect(r.shipX).toBeCloseTo(201.2, 5);
 });
+
+test('Sounds: turret aims, fence warns and fires once per pair, magnet switches on', async ({ page }) => {
+  const r = await page.evaluate(async () => {
+    const { I, Opp, state, segment } = window.__in;
+    const Audio = await import('./js/audio.js');
+    state.godMode = true;
+    I.createInstallation('turret', segment(200), 'l');
+    I.createGate(segment(300));
+    I.createInstallation('magnet', segment(400), 'r');
+    Audio.clearAudioHistory();
+    for (let i = 0; i < I.GATE_OFF + I.GATE_WARN + 1; i++) Opp.updateEnemies();
+    const names = Audio.audioHistory.map(s => s.name);
+    const count = n => names.filter(k => k === n).length;
+    return {
+      turretCharge: count('turretCharge'),
+      gateWarn: count('gateWarn'),
+      gateOn: count('gateOn'),
+      magnetHum: count('magnetHum'),
+    };
+  });
+  expect(r).toEqual({ turretCharge: 1, gateWarn: 1, gateOn: 1, magnetHum: 1 });
+});
