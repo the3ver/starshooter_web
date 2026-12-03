@@ -18,8 +18,15 @@ export function isRockLevel(level) {
   return level >= 4 && level % 2 === 0;
 }
 
+// Scrapyard levels: every fourth level from level 5 on (5, 9, 13 ...), between the rock levels
+export function isScrapyardLevel(level) {
+  return level >= 5 && level % 4 === 1;
+}
+
 // Opponent spawner per level kind (plan field spawner)
 const SPAWNER = { standard: manageEnemySpawns, bio: manageBioSpawns };
+// Section sets of the rock walls per terrain (plan field terrain)
+const TERRAIN = { rock: Rock.SECTIONS, girder: Rock.GIRDER_SECTIONS };
 
 // Rock levels (biozone): own opponent mix of chains and creatures, earlier start, half as many asteroids
 export const BIO_ENEMY_START = 300;
@@ -27,12 +34,15 @@ export const BIO_ENEMY_START = 300;
 export function levelPlan(level) {
   const tier = level - 1;
   const bio = isRockLevel(level);
-  const factor = bio ? 2 : 1;
+  const scrapyard = isScrapyardLevel(level);
+  const factor = bio || scrapyard ? 2 : 1;
   const asteroidsStart = Math.max(40, 120 - tier * 10);
   const asteroidsMiddle = Math.max(30, asteroidsStart - 20);
   return {
-    theme: isRockLevel(level) ? 'biozone' : 'standard',
-    rock: isRockLevel(level),
+    theme: bio ? 'biozone' : scrapyard ? 'scrapyard' : 'standard',
+    rock: bio || scrapyard,
+    terrain: scrapyard ? 'girder' : 'rock', // section set of the rock walls (rock: true)
+    installations: bio ? 'bio' : null, // what grows on the rock edges
     // [fromFrame, cadence]: the last entry with fromFrame < frame applies
     asteroidsCadence: [
       [0, asteroidsStart * factor],
@@ -86,8 +96,8 @@ export function levelStep() {
   if (frame > plan.enemyStart && frame % plan.enemyRate === 0) SPAWNER[plan.spawner]();
   if (plan.rock) {
     const supply = frame < plan.bossFrame - ROCK_RUNOUT;
-    Rock.createSupply(supply);
-    if (supply) Growths.regrow(frame);
+    Rock.createSupply(supply, TERRAIN[plan.terrain]);
+    if (supply && plan.installations === 'bio') Growths.regrow(frame);
   }
 
   if (frame === plan.bossFrame && !state.bossWarningActive) {
