@@ -4434,7 +4434,7 @@ body.winter #schnee {
   display: block;
   position: absolute;
   inset: 0;
-  z-index: 1500;
+  z-index: 2500;
   pointer-events: none;
   overflow: hidden;
 }
@@ -4471,7 +4471,7 @@ body.winter #spielfeld:not(.hud-verborgen) #schnee .flocken {
   opacity: 0.5;
 }
 
-/* Snow ledge along the top edge of the playfield; snow lies above the menus and game over, below the dialogs */
+/* Snow ledge along the top edge of the playfield; snow falls over menus, game over and dialogs */
 body.winter #schnee::before {
   content: '';
   position: absolute;

@@ -1,6 +1,11 @@
-export const GAME_VERSION = '1.15.38';
+export const GAME_VERSION = '1.15.39';
 
 export const changelogData = {
+  '1.15.39': {
+    version: '1.15.39',
+    intro: 'Hey, es ist jetzt Version 1.15.39 rausgekommen, folgendes wurde aktualisiert:',
+    highlights: ['Der Schnee fällt jetzt auch über die Dialoge wie Was ist neu und Steuerung.'],
+  },
   '1.15.38': {
     version: '1.15.38',
     intro: 'Hey, es ist jetzt Version 1.15.38 rausgekommen, folgendes wurde aktualisiert:',
