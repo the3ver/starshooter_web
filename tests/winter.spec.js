@@ -87,3 +87,20 @@ test('the snow layer lets clicks through, covers the menus and lies below the di
   for (const z of r.covers) expect(r.snow).toBeGreaterThan(z);
   for (const z of r.dialogs) expect(r.snow).toBeLessThan(z);
 });
+
+test('flakes move by transform (no repaint per frame) and rest with reduced motion', async ({ page }) => {
+  await openAt(page, '2026-12-05T12:00:00');
+  const keyframeProps = () =>
+    page.evaluate(() => {
+      const props = new Set();
+      for (const el of document.querySelectorAll('#schnee .flocken'))
+        for (const a of el.getAnimations())
+          for (const k of /** @type {KeyframeEffect} */ (a.effect).getKeyframes())
+            for (const p of Object.keys(k))
+              if (!['offset', 'computedOffset', 'easing', 'composite'].includes(p)) props.add(p);
+      return [...props];
+    });
+  expect(await keyframeProps()).toEqual(['transform']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await keyframeProps()).toEqual([]);
+});
