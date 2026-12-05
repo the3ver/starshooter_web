@@ -10,6 +10,7 @@ import * as Cutscene from './cutscene.js';
 import * as Gleve from './gleve.js';
 import * as Sniper from './sniper.js';
 import * as Display from './display.js';
+import * as Winter from './winter.js';
 
 export { state, dom, config, arrays, shipModels, Utils, Entities, Audio, Network, Cutscene };
 
@@ -292,6 +293,14 @@ document.addEventListener('DOMContentLoaded', () => {
     btnTouchSetting.addEventListener('click', e => {
       e.stopPropagation();
       Utils.cycleTouchSetting();
+    });
+  }
+  Winter.applyWinter();
+  const btnWinter = document.getElementById('btn-winter');
+  if (btnWinter) {
+    btnWinter.addEventListener('click', e => {
+      e.stopPropagation();
+      Winter.cycleWinterSetting();
     });
   }
 

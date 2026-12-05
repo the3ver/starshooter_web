@@ -4422,3 +4422,133 @@ body {
   background: rgba(231, 76, 60, 0.35);
   border-color: #ff6b5b;
 }
+
+/* ==========================================================================
+           WINTER-LOOK (winter.js, Klasse body.winter): Schneefall, Schneekappen, Frost
+           ========================================================================== */
+#schnee {
+  display: none;
+}
+
+body.winter #schnee {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1500;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='0' cy='165.7' r='0.8' fill-opacity='0.4'/%3E%3Ccircle cx='131.3' cy='95.9' r='0.8' fill-opacity='0.7'/%3E%3Ccircle cx='135.9' cy='97.7' r='1.1' fill-opacity='0.6'/%3E%3Ccircle cx='147' cy='43.6' r='0.9' fill-opacity='0.6'/%3E%3Ccircle cx='125.6' cy='9.7' r='1.1' fill-opacity='0.5'/%3E%3Ccircle cx='166' cy='145.3' r='0.7' fill-opacity='0.6'/%3E%3Ccircle cx='166.2' cy='123.9' r='1.1' fill-opacity='0.6'/%3E%3Ccircle cx='164.2' cy='163.5' r='0.9' fill-opacity='0.5'/%3E%3Ccircle cx='150.7' cy='59.8' r='0.7' fill-opacity='0.5'/%3E%3Ccircle cx='77.1' cy='53.1' r='1.3' fill-opacity='0.6'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='259' cy='57.2' r='2' fill-opacity='0.7'/%3E%3Ccircle cx='118.8' cy='154.2' r='1.5' fill-opacity='1'/%3E%3Ccircle cx='230' cy='231.5' r='2.3' fill-opacity='1'/%3E%3Ccircle cx='197.9' cy='71.6' r='1.4' fill-opacity='0.7'/%3E%3Ccircle cx='19.8' cy='0.4' r='2' fill-opacity='0.7'/%3E%3Ccircle cx='192.7' cy='127.2' r='2.1' fill-opacity='0.7'/%3E%3Ccircle cx='229.3' cy='61.1' r='1.8' fill-opacity='1'/%3E%3Ccircle cx='30.8' cy='127.2' r='1.4' fill-opacity='1'/%3E%3Ccircle cx='165.6' cy='239.8' r='1.4' fill-opacity='1'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:
+    180px 180px,
+    260px 260px;
+  animation: schneeFall 24s linear infinite;
+}
+
+/* Schneekante an der Oberkante des Spielfelds */
+body.winter #schnee::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -4px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='12'%3E%3Cpath d='M0 12 L0 6 C3.5 2.6 10.5 2.6 14 5.4 C17.8 4 25.2 4 29 5.7 C35.3 2.6 48 2.6 54.4 5.9 C59.4 1.8 69.5 1.8 74.6 6.6 C78.8 2.3 87.4 2.3 91.7 6.3 C99.7 2.3 115.8 2.3 123.9 4.8 C128.6 3.6 137.9 3.6 142.6 6.3 C149.2 2.7 162.3 2.7 168.8 5.2 C174 3.8 184.4 3.8 189.6 4.5 C194.2 3 203.3 3 207.9 6.6 C211.4 2.3 218.6 2.3 222.2 7.2 C226.6 1.3 235.5 1.3 240 6 L240 12 L178 12 L175 12 Z' fill='%23eef7ff'/%3E%3C/svg%3E")
+    repeat-x;
+  opacity: 0.85;
+}
+
+/* Raureif an den Spielfeldraendern */
+body.winter #schnee::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M0 80L58.6 70.4M28.4 75.4L40.3 54.4M33.5 66.4L30.8 53.5M37.3 59.7L49.5 57.2M42 73.1L65.9 86.7M51.7 78.6L63.2 75.3M57.7 82.1L58.6 93.5M0 80L45.1 64.1M18.8 73.4L26.2 54.1M23 62.3L18.8 53.2M22.5 63.9L28.5 62M21.2 72.5L36.1 80.3M30.7 77.5L36.6 76M30.3 77.3L32 82.3M0 80L51.3 43.6M36.7 53.9L36.4 24.3M36.5 32.2L28.1 20.4M36.6 36.5L48.5 26.6M18.7 66.7L38.8 67.5M26.6 67L31.7 63.6M30.6 67.2L34.3 73.1M0 80L27.3 53.4M16.9 63.5L18.5 47.8M18.1 51.8L13.5 46M17.9 53.2L22.8 49M10.2 70L29.3 68.5M24.3 68.9L31.8 62M20.8 69.2L26.4 72.8M0 80L18.6 48.2M7.1 67.9L4.1 51.2M5.4 58.3L-2.3 53.1M6 61.5L9.5 56.2M6.6 68.8L20 62.5M11.8 66.4L15.1 59.3M15.4 64.7L20.9 67.4M0 80L19.3 14.3M12.9 35.9L-3.7 10.5M4.8 23.5L-7.7 20.6M3.8 22L7.4 7.9M11.9 39.5L41.9 25.7M33 29.8L36.6 12.1M27.6 32.2L44.3 38.6M0 80L2.4 35.8M0.9 63.1L-13.7 45.2M-8.3 51.8L-20.8 51.9M-8.8 51.2L-8.8 42.9M1.6 50.4L16.6 32.4M11.6 38.3L9.9 27.3M10 40.2L22.1 39' fill='none' stroke='%23dff1ff' stroke-width='0.7' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg transform='translate(80 0) scale(-1 1)'%3E%3Cpath d='M0 80L58.6 70.4M28.4 75.4L40.3 54.4M33.5 66.4L30.8 53.5M37.3 59.7L49.5 57.2M42 73.1L65.9 86.7M51.7 78.6L63.2 75.3M57.7 82.1L58.6 93.5M0 80L45.1 64.1M18.8 73.4L26.2 54.1M23 62.3L18.8 53.2M22.5 63.9L28.5 62M21.2 72.5L36.1 80.3M30.7 77.5L36.6 76M30.3 77.3L32 82.3M0 80L51.3 43.6M36.7 53.9L36.4 24.3M36.5 32.2L28.1 20.4M36.6 36.5L48.5 26.6M18.7 66.7L38.8 67.5M26.6 67L31.7 63.6M30.6 67.2L34.3 73.1M0 80L27.3 53.4M16.9 63.5L18.5 47.8M18.1 51.8L13.5 46M17.9 53.2L22.8 49M10.2 70L29.3 68.5M24.3 68.9L31.8 62M20.8 69.2L26.4 72.8M0 80L18.6 48.2M7.1 67.9L4.1 51.2M5.4 58.3L-2.3 53.1M6 61.5L9.5 56.2M6.6 68.8L20 62.5M11.8 66.4L15.1 59.3M15.4 64.7L20.9 67.4M0 80L19.3 14.3M12.9 35.9L-3.7 10.5M4.8 23.5L-7.7 20.6M3.8 22L7.4 7.9M11.9 39.5L41.9 25.7M33 29.8L36.6 12.1M27.6 32.2L44.3 38.6M0 80L2.4 35.8M0.9 63.1L-13.7 45.2M-8.3 51.8L-20.8 51.9M-8.8 51.2L-8.8 42.9M1.6 50.4L16.6 32.4M11.6 38.3L9.9 27.3M10 40.2L22.1 39' fill='none' stroke='%23dff1ff' stroke-width='0.7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 0 100%, rgba(200, 230, 255, 0.18), transparent 35%),
+    radial-gradient(ellipse at 100% 100%, rgba(200, 230, 255, 0.18), transparent 35%),
+    radial-gradient(ellipse at 50% 0, rgba(200, 230, 255, 0.1), transparent 30%);
+  background-repeat: no-repeat;
+  background-position:
+    0 100%,
+    100% 100%,
+    0 0,
+    0 0,
+    0 0;
+  background-size:
+    80px 80px,
+    80px 80px,
+    100% 100%,
+    100% 100%,
+    100% 100%;
+  opacity: 0.4;
+}
+
+@keyframes schneeFall {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      180px 720px,
+      0 1560px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.winter #schnee {
+    animation: none;
+  }
+}
+
+body.winter #spielfeld {
+  border-color: #7fa9c4;
+  box-shadow: 0 0 14px rgba(170, 215, 255, 0.35);
+}
+
+/* Schneekappe auf der Oberkante, Eiskristalle in den unteren Ecken */
+body.winter #start-screen,
+body.winter .whats-new-content {
+  border-color: #9cc7e4;
+  box-shadow:
+    0 0 20px rgba(0, 0, 0, 0.8),
+    0 0 12px rgba(170, 215, 255, 0.3);
+}
+
+body.winter .whats-new-content {
+  position: relative;
+}
+
+body.winter #start-screen::before,
+body.winter .whats-new-content::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: -8px;
+  height: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='12'%3E%3Cpath d='M0 12 L0 6 C3.5 2.6 10.5 2.6 14 5.4 C17.8 4 25.2 4 29 5.7 C35.3 2.6 48 2.6 54.4 5.9 C59.4 1.8 69.5 1.8 74.6 6.6 C78.8 2.3 87.4 2.3 91.7 6.3 C99.7 2.3 115.8 2.3 123.9 4.8 C128.6 3.6 137.9 3.6 142.6 6.3 C149.2 2.7 162.3 2.7 168.8 5.2 C174 3.8 184.4 3.8 189.6 4.5 C194.2 3 203.3 3 207.9 6.6 C211.4 2.3 218.6 2.3 222.2 7.2 C226.6 1.3 235.5 1.3 240 6 L240 12 L178 12 L175 12 Z' fill='%23eef7ff'/%3E%3C/svg%3E")
+    repeat-x;
+  pointer-events: none;
+}
+
+body.winter #start-screen::after,
+body.winter .whats-new-content::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M0 80L58.6 70.4M28.4 75.4L40.3 54.4M33.5 66.4L30.8 53.5M37.3 59.7L49.5 57.2M42 73.1L65.9 86.7M51.7 78.6L63.2 75.3M57.7 82.1L58.6 93.5M0 80L45.1 64.1M18.8 73.4L26.2 54.1M23 62.3L18.8 53.2M22.5 63.9L28.5 62M21.2 72.5L36.1 80.3M30.7 77.5L36.6 76M30.3 77.3L32 82.3M0 80L51.3 43.6M36.7 53.9L36.4 24.3M36.5 32.2L28.1 20.4M36.6 36.5L48.5 26.6M18.7 66.7L38.8 67.5M26.6 67L31.7 63.6M30.6 67.2L34.3 73.1M0 80L27.3 53.4M16.9 63.5L18.5 47.8M18.1 51.8L13.5 46M17.9 53.2L22.8 49M10.2 70L29.3 68.5M24.3 68.9L31.8 62M20.8 69.2L26.4 72.8M0 80L18.6 48.2M7.1 67.9L4.1 51.2M5.4 58.3L-2.3 53.1M6 61.5L9.5 56.2M6.6 68.8L20 62.5M11.8 66.4L15.1 59.3M15.4 64.7L20.9 67.4M0 80L19.3 14.3M12.9 35.9L-3.7 10.5M4.8 23.5L-7.7 20.6M3.8 22L7.4 7.9M11.9 39.5L41.9 25.7M33 29.8L36.6 12.1M27.6 32.2L44.3 38.6M0 80L2.4 35.8M0.9 63.1L-13.7 45.2M-8.3 51.8L-20.8 51.9M-8.8 51.2L-8.8 42.9M1.6 50.4L16.6 32.4M11.6 38.3L9.9 27.3M10 40.2L22.1 39' fill='none' stroke='%23dff1ff' stroke-width='0.7' stroke-linecap='round'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg transform='translate(80 0) scale(-1 1)'%3E%3Cpath d='M0 80L58.6 70.4M28.4 75.4L40.3 54.4M33.5 66.4L30.8 53.5M37.3 59.7L49.5 57.2M42 73.1L65.9 86.7M51.7 78.6L63.2 75.3M57.7 82.1L58.6 93.5M0 80L45.1 64.1M18.8 73.4L26.2 54.1M23 62.3L18.8 53.2M22.5 63.9L28.5 62M21.2 72.5L36.1 80.3M30.7 77.5L36.6 76M30.3 77.3L32 82.3M0 80L51.3 43.6M36.7 53.9L36.4 24.3M36.5 32.2L28.1 20.4M36.6 36.5L48.5 26.6M18.7 66.7L38.8 67.5M26.6 67L31.7 63.6M30.6 67.2L34.3 73.1M0 80L27.3 53.4M16.9 63.5L18.5 47.8M18.1 51.8L13.5 46M17.9 53.2L22.8 49M10.2 70L29.3 68.5M24.3 68.9L31.8 62M20.8 69.2L26.4 72.8M0 80L18.6 48.2M7.1 67.9L4.1 51.2M5.4 58.3L-2.3 53.1M6 61.5L9.5 56.2M6.6 68.8L20 62.5M11.8 66.4L15.1 59.3M15.4 64.7L20.9 67.4M0 80L19.3 14.3M12.9 35.9L-3.7 10.5M4.8 23.5L-7.7 20.6M3.8 22L7.4 7.9M11.9 39.5L41.9 25.7M33 29.8L36.6 12.1M27.6 32.2L44.3 38.6M0 80L2.4 35.8M0.9 63.1L-13.7 45.2M-8.3 51.8L-20.8 51.9M-8.8 51.2L-8.8 42.9M1.6 50.4L16.6 32.4M11.6 38.3L9.9 27.3M10 40.2L22.1 39' fill='none' stroke='%23dff1ff' stroke-width='0.7' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position:
+    0 100%,
+    100% 100%;
+  background-size: 60px 60px;
+  opacity: 0.3;
+  pointer-events: none;
+}

@@ -9,15 +9,17 @@ const hit = /export\s+const\s+GAME_VERSION\s*=\s*['"]([^'"]+)['"]/.exec(fs.readF
 if (!hit) throw new Error(`GAME_VERSION not found in ${CHANGELOG_FILE_PATH}`);
 const GAME_VERSION = hit[1];
 
-// Marks the current version as seen (no "what's new" dialog) and skips
-// the intro cutscene by default. Applies to all following page loads of this page.
-async function setGameState(page, { skipCutscene = true } = {}) {
+// Marks the current version as seen (no "what's new" dialog), skips the intro cutscene and turns
+// the winter look off (tests independent of the season) by default. winterOff: false leaves the
+// setting untouched. Applies to all following page loads of this page.
+async function setGameState(page, { skipCutscene = true, winterOff = true } = {}) {
   await page.addInitScript(
-    ({ version, skip }) => {
+    ({ version, skip, noWinter }) => {
       localStorage.setItem('starshooter_last_seen_version', version);
       if (skip) localStorage.setItem('starshooter_skip_cutscene', 'true');
+      if (noWinter) localStorage.setItem('starshooter_winter', 'off');
     },
-    { version: GAME_VERSION, skip: skipCutscene },
+    { version: GAME_VERSION, skip: skipCutscene, noWinter: winterOff },
   );
 }
 

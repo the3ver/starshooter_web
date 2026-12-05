@@ -1,6 +1,14 @@
-export const GAME_VERSION = '1.15.36';
+export const GAME_VERSION = '1.15.37';
 
 export const changelogData = {
+  '1.15.37': {
+    version: '1.15.37',
+    intro: 'Hey, es ist jetzt Version 1.15.37 rausgekommen, folgendes wurde aktualisiert:',
+    highlights: [
+      'Winter-Look: Von Dezember bis Februar schneit es über dem Spielfeld, Menüs tragen Schneekappen und Raureif.',
+      'Im Steuerungsdialog lässt sich der Winter-Look umschalten: AUTO (nach Jahreszeit), AN oder AUS.',
+    ],
+  },
   '1.15.36': {
     version: '1.15.36',
     intro: 'Hey, es ist jetzt Version 1.15.36 rausgekommen, folgendes wurde aktualisiert:',
