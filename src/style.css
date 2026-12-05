@@ -4424,7 +4424,7 @@ body {
 }
 
 /* ==========================================================================
-           WINTER-LOOK (winter.js, Klasse body.winter): Schneefall, Schneekappen, Frost
+           WINTER LOOK (winter.js, class body.winter): snowfall, snow caps, frost
            ========================================================================== */
 #schnee {
   display: none;
@@ -4442,10 +4442,10 @@ body.winter #schnee {
   background-size:
     180px 180px,
     260px 260px;
-  animation: schneeFall 24s linear infinite;
+  animation: snowFall 24s linear infinite;
 }
 
-/* Schneekante an der Oberkante des Spielfelds */
+/* Snow ledge along the top edge of the playfield; snow lies above the menus and game over, below the dialogs */
 body.winter #schnee::before {
   content: '';
   position: absolute;
@@ -4458,7 +4458,7 @@ body.winter #schnee::before {
   opacity: 0.85;
 }
 
-/* Raureif an den Spielfeldraendern */
+/* Hoarfrost in the playfield corners */
 body.winter #schnee::after {
   content: '';
   position: absolute;
@@ -4485,7 +4485,7 @@ body.winter #schnee::after {
   opacity: 0.4;
 }
 
-@keyframes schneeFall {
+@keyframes snowFall {
   from {
     background-position:
       0 0,
@@ -4509,7 +4509,7 @@ body.winter #spielfeld {
   box-shadow: 0 0 14px rgba(170, 215, 255, 0.35);
 }
 
-/* Schneekappe auf der Oberkante, Eiskristalle in den unteren Ecken */
+/* Snow cap on the top edge, ice crystals in the bottom corners */
 body.winter #start-screen,
 body.winter .whats-new-content {
   border-color: #9cc7e4;

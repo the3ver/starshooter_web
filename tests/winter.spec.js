@@ -70,12 +70,20 @@ test('AUS hides the winter look in December', async ({ page }) => {
   expect(await looksWintry(page)).toEqual({ body: false, snow: false });
 });
 
-test('the snow layer lets clicks through and lies below the dialogs', async ({ page }) => {
+// Snow falls over the start menu, pause and game over on purpose (as in the reference video);
+// only the dialogs (what's new, controls) cover it, so their text stays readable
+test('the snow layer lets clicks through, covers the menus and lies below the dialogs', async ({ page }) => {
   await openAt(page, '2026-12-05T12:00:00');
   const r = await page.evaluate(() => {
-    const s = getComputedStyle(document.getElementById('schnee'));
-    return { events: s.pointerEvents, z: Number(s.zIndex) };
+    const z = id => Number(getComputedStyle(document.getElementById(id)).zIndex);
+    return {
+      events: getComputedStyle(document.getElementById('schnee')).pointerEvents,
+      snow: z('schnee'),
+      covers: ['start-screen', 'pause-overlay', 'game-over-screen'].map(z),
+      dialogs: ['whats-new-overlay', 'steuerung-overlay'].map(z),
+    };
   });
   expect(r.events).toBe('none');
-  expect(r.z).toBeLessThan(2000); // overlays (what's new, controls, game over) stay above the snow
+  for (const z of r.covers) expect(r.snow).toBeGreaterThan(z);
+  for (const z of r.dialogs) expect(r.snow).toBeLessThan(z);
 });
