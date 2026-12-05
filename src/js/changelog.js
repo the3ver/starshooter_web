@@ -1,6 +1,13 @@
-export const GAME_VERSION = '1.15.37';
+export const GAME_VERSION = '1.15.38';
 
 export const changelogData = {
+  '1.15.38': {
+    version: '1.15.38',
+    intro: 'Hey, es ist jetzt Version 1.15.38 rausgekommen, folgendes wurde aktualisiert:',
+    highlights: [
+      'Der Schneefall läuft auf Tablets flüssiger und tritt im laufenden Spiel zurück, damit Schüsse gut sichtbar bleiben.',
+    ],
+  },
   '1.15.37': {
     version: '1.15.37',
     intro: 'Hey, es ist jetzt Version 1.15.37 rausgekommen, folgendes wurde aktualisiert:',

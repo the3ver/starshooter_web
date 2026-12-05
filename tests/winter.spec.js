@@ -88,6 +88,13 @@ test('the snow layer lets clicks through, covers the menus and lies below the di
   for (const z of r.dialogs) expect(r.snow).toBeLessThan(z);
 });
 
+test('an unknown stored value counts as AUTO', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('starshooter_winter', 'garbage'));
+  await openAt(page, '2026-12-05T12:00:00');
+  await expect(page.locator('#btn-winter')).toHaveText('WINTER-LOOK: AUTO');
+  expect(await looksWintry(page)).toEqual({ body: true, snow: true });
+});
+
 test('flakes move by transform (no repaint per frame) and rest with reduced motion', async ({ page }) => {
   await openAt(page, '2026-12-05T12:00:00');
   const keyframeProps = () =>
@@ -103,4 +110,35 @@ test('flakes move by transform (no repaint per frame) and rest with reduced moti
   expect(await keyframeProps()).toEqual(['transform']);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await keyframeProps()).toEqual([]);
+});
+
+test('during play the flakes are dimmed, in the menu they are not', async ({ page }) => {
+  await openAt(page, '2026-12-05T12:00:00');
+  const opacity = () => page.evaluate(() => getComputedStyle(document.querySelector('#schnee .flocken')).opacity);
+  expect(await opacity()).toBe('1');
+  await page.evaluate(async () => {
+    const { state } = await import('./js/state.js');
+    const { simulationStep } = await import('./js/loop.js');
+    state.godMode = true;
+    state.gameRunning = true;
+    simulationStep();
+  });
+  expect(await opacity()).toBe('0.5');
+});
+
+test('the winter look survives restartGame', async ({ page }) => {
+  await openAt(page, '2026-12-05T12:00:00');
+  const r = await page.evaluate(async () => {
+    const { state } = await import('./js/state.js');
+    const { simulationStep } = await import('./js/loop.js');
+    const Utils = await import('./js/utils.js');
+    state.godMode = true;
+    state.gameRunning = true;
+    simulationStep();
+    Utils.restartGame();
+    simulationStep();
+    return document.body.classList.contains('winter');
+  });
+  expect(r).toBe(true);
+  expect(await looksWintry(page)).toEqual({ body: true, snow: true });
 });

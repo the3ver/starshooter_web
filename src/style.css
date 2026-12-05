@@ -4466,6 +4466,11 @@ body.winter #schnee {
   animation: snowFallNear 8s linear infinite;
 }
 
+/* During play the flakes step back so small white shots stay visible */
+body.winter #spielfeld:not(.hud-verborgen) #schnee .flocken {
+  opacity: 0.5;
+}
+
 /* Snow ledge along the top edge of the playfield; snow lies above the menus and game over, below the dialogs */
 body.winter #schnee::before {
   content: '';
