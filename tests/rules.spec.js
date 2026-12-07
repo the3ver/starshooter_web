@@ -121,3 +121,14 @@ test('every module variable in src/js has a reset in restartGame or a reason (MO
     'New module variable: reset it in restartGame (utils.js) and add it to MODULE_STATUS, or give a reason there',
   ).toEqual(should);
 });
+
+// Stored player data (highscores, settings) is a one-way door: .claude/one-way-paths lists
+// src/js/storage.js. That only holds if no other module reads or writes browser storage itself.
+test('browser storage only in src/js/storage.js', () => {
+  const folder = path.join(TESTS, '..', 'src', 'js');
+  const elsewhere = fs
+    .readdirSync(folder)
+    .filter(d => d.endsWith('.js') && d !== 'storage.js')
+    .filter(d => /localStorage|sessionStorage|indexedDB/.test(fs.readFileSync(path.join(folder, d), 'utf8')));
+  expect(elsewhere, 'go through storage.js (STORAGE_KEYS, readItem/writeItem, highscores)').toEqual([]);
+});

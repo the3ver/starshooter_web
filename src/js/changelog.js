@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readItem, writeItem } from './storage.js';
 export const GAME_VERSION = '1.15.39';
 
 export const changelogData = {
@@ -986,8 +987,7 @@ export const changelogData = {
 };
 
 export function checkAndShowWhatsNew(currentVersion = GAME_VERSION) {
-  const storageKey = 'starshooter_last_seen_version';
-  const lastSeen = localStorage.getItem(storageKey);
+  const lastSeen = readItem(STORAGE_KEYS.lastSeenVersion);
 
   if (!lastSeen || lastSeen !== currentVersion) {
     showWhatsNewModal(currentVersion);
@@ -1021,5 +1021,5 @@ export function showWhatsNewModal(version = GAME_VERSION) {
 export function closeWhatsNewModal(currentVersion = GAME_VERSION) {
   const modal = document.getElementById('whats-new-overlay');
   if (modal) modal.style.display = 'none';
-  localStorage.setItem('starshooter_last_seen_version', currentVersion);
+  writeItem(STORAGE_KEYS.lastSeenVersion, currentVersion);
 }
