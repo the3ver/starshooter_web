@@ -1,0 +1,16 @@
+# Ein Glob pro Zeile, relativ zur Repo-Wurzel (Syntax wie .gitignore, ohne Negation).
+# Ändert ein PR einen passenden Pfad, gilt er als One-Way-Door (rules/freigabe.md).
+# @auto-deploy: Merge in den Basis-Branch deployt automatisch, jeder Merge ist One-Way.
+@auto-deploy
+
+# Gespeicherte Spielerdaten im Browser: localStorage-Schluessel und Highscore-Format
+src/js/storage.js
+
+# Globale Highscores in Cloudflare D1: Tabellenschema
+worker/schema.sql
+
+# Deploy-Konfiguration des Workers (Name, D1-Bindung, Limits)
+worker/wrangler.toml
+
+# Release: setzt alle Versionsstellen und den Changelog-Eintrag (neue Version zeigt jedem Spieler den Neuigkeiten-Dialog)
+scripts/version.mjs
