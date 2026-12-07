@@ -22,9 +22,10 @@ const option = name => {
 const keys = (option('--keys') || '').split(',').filter(Boolean);
 const name = option('--name') || `proof-${new Date().toISOString().replace(/[:.]/g, '-')}`;
 const urlPath = args[0] || '/';
-const version = /export const GAME_VERSION = '([^']+)'/.exec(
-  readFileSync(path.join(root, 'src/js/changelog.js'), 'utf8'),
-)[1];
+// Read from the browser modules as text: Node loads src/js/*.js as CommonJS (package type)
+const source = file => readFileSync(path.join(root, 'src/js', file), 'utf8');
+const version = /export const GAME_VERSION = '([^']+)'/.exec(source('changelog.js'))[1];
+const seenKey = /lastSeenVersion: '([^']+)'/.exec(source('storage.js'))[1];
 
 async function serverUp() {
   try {
@@ -35,20 +36,25 @@ async function serverUp() {
 }
 
 let server = null;
-if (!(await serverUp())) {
-  server = spawn(webServer.command, { cwd: root, shell: true, stdio: 'ignore', detached: true });
-  for (let i = 0; i < 100 && !(await serverUp()); i++) await new Promise(r => setTimeout(r, 100));
-  if (!(await serverUp())) {
-    process.kill(-server.pid);
-    throw new Error(`game server did not start within 10 s: ${webServer.command}`);
+function stopServer() {
+  if (!server) return;
+  try {
+    process.kill(-server.pid); // the whole group: the shell and http-server below it
+  } catch {
+    server.kill(); // group already gone or no process groups (Windows)
   }
 }
 
-const browser = await chromium.launch();
+let browser = null;
 try {
+  if (!(await serverUp())) {
+    server = spawn(webServer.command, { cwd: root, shell: true, stdio: 'ignore', detached: true });
+    for (let i = 0; i < 100 && !(await serverUp()); i++) await new Promise(r => setTimeout(r, 100));
+    if (!(await serverUp())) throw new Error(`game server did not start within 10 s: ${webServer.command}`);
+  }
+  browser = await chromium.launch();
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  // STORAGE_KEYS.lastSeenVersion; src/js is browser ESM, Node loads it as CommonJS (package type)
-  await page.addInitScript(v => localStorage.setItem('starshooter_last_seen_version', v), version);
+  await page.addInitScript(([key, v]) => localStorage.setItem(key, v), [seenKey, version]);
   await page.goto(new URL(urlPath, baseURL).href);
   await page.waitForLoadState('networkidle');
   for (const key of keys) {
@@ -62,6 +68,6 @@ try {
     `proof: ${path.relative(root, file)} (${page.url()}, version ${version}, keys: ${keys.join(',') || '-'})`,
   );
 } finally {
-  await browser.close();
-  if (server) process.kill(-server.pid);
+  await browser?.close();
+  stopServer();
 }
