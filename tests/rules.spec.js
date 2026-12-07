@@ -124,6 +124,7 @@ test('every module variable in src/js has a reset in restartGame or a reason (MO
 
 // Stored player data (highscores, settings) is a one-way door: .claude/one-way-paths lists
 // src/js/storage.js. That only holds if no other module reads or writes browser storage itself.
+// Red before the refactor: audio.js, changelog.js, cutscene.js, utils.js, winter.js used localStorage.
 test('browser storage only in src/js/storage.js', () => {
   const folder = path.join(TESTS, '..', 'src', 'js');
   const elsewhere = fs

@@ -20,8 +20,8 @@ const option = name => {
   return i === -1 ? null : args.splice(i, 2)[1];
 };
 const keys = (option('--keys') || '').split(',').filter(Boolean);
-const urlPath = args[0] || '/';
 const name = option('--name') || `proof-${new Date().toISOString().replace(/[:.]/g, '-')}`;
+const urlPath = args[0] || '/';
 const version = /export const GAME_VERSION = '([^']+)'/.exec(
   readFileSync(path.join(root, 'src/js/changelog.js'), 'utf8'),
 )[1];
@@ -38,11 +38,16 @@ let server = null;
 if (!(await serverUp())) {
   server = spawn(webServer.command, { cwd: root, shell: true, stdio: 'ignore', detached: true });
   for (let i = 0; i < 100 && !(await serverUp()); i++) await new Promise(r => setTimeout(r, 100));
+  if (!(await serverUp())) {
+    process.kill(-server.pid);
+    throw new Error(`game server did not start within 10 s: ${webServer.command}`);
+  }
 }
 
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  // STORAGE_KEYS.lastSeenVersion; src/js is browser ESM, Node loads it as CommonJS (package type)
   await page.addInitScript(v => localStorage.setItem('starshooter_last_seen_version', v), version);
   await page.goto(new URL(urlPath, baseURL).href);
   await page.waitForLoadState('networkidle');
