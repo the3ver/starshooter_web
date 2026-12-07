@@ -2,13 +2,14 @@
 // Players keep this data across versions. Renaming a key or changing the stored format loses or
 // breaks it, so this file is listed in .claude/one-way-paths. tests/rules.spec.js allows
 // localStorage only here.
-export const STORAGE_KEYS = {
+export const STORAGE_KEYS = /** @type {const} */ ({
   lastSeenVersion: 'starshooter_last_seen_version',
   skipCutscene: 'starshooter_skip_cutscene',
   muted: 'starshooter_muted',
   touchControls: 'starshooter_touch_controls',
   winter: 'starshooter_winter',
-};
+});
+/** @typedef {(typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS]} StorageKey only registered keys, checked by tsc */
 
 // Highscore lists per normalized mode, each a JSON array of at most 10 entries
 // {name, score, level, mode, ship, shipP1, shipP2?}. 'spaceShooterHighscores_coop' is the old key
@@ -20,17 +21,17 @@ const HIGHSCORE_KEYS = {
 };
 const LEGACY_COOP_HIGHSCORE_KEY = 'spaceShooterHighscores_coop';
 
-/** @param {string} key */
+/** @param {StorageKey} key */
 export function readItem(key) {
   return localStorage.getItem(key);
 }
 
-/** @param {string} key @param {string} value */
+/** @param {StorageKey} key @param {string} value */
 export function writeItem(key, value) {
   localStorage.setItem(key, value);
 }
 
-/** @param {string} key */
+/** @param {StorageKey} key */
 export function removeItem(key) {
   localStorage.removeItem(key);
 }

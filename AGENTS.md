@@ -17,7 +17,7 @@ Browser-Space-Shooter ohne HTML5-Canvas: Weltobjekte sind DOM-Elemente (`positio
 
 ## Nutzer-Weg
 Beweis aus Spielersicht, ohne Build, headless (Chromium von Playwright, kein Xvfb noetig):
-- `npm ci`, dann `npm run proof -- [url-pfad] [--keys w,Escape,...] [--name datei]`: startet den Server dieses Arbeitsbaums, oeffnet das Spiel (1280x800, frischer Browser, nur die aktuelle Version als gesehen markiert) und drueckt die Tasten nacheinander (Playwright-Tastennamen, 400 ms Abstand).
+- `npm ci` und `npx playwright install chromium` (einmal je Umgebung und nach Playwright-Updates; fehlen Systembibliotheken wie `libnspr4.so`: `npx playwright install --with-deps chromium`), dann `npm run proof -- [url-pfad] [--keys w,Escape,...] [--name datei]`: startet den Server dieses Arbeitsbaums, oeffnet das Spiel (1280x800, frischer Browser, nur die aktuelle Version als gesehen markiert) und drueckt die Tasten nacheinander (Playwright-Tastennamen, 400 ms Abstand).
 - Tasten: `w` startet Einzelspieler mit Intro-Cutszene, `Escape` ueberspringt sie, danach `w`/`a`/`s`/`d` bewegen, `l` Laser, `k` Raketen, `Space` Bombe. Volle Liste im Dialog `STEUERUNG` im Menue.
 - Der Screenshot landet in `proof/<datei>.png` (git-ignoriert); die Ausgabe nennt Pfad, URL, Version und Tasten. Bild ansehen, Pfad, Bildbeschreibung und Ausgabe in den PR-Abschnitt "Evidence".
 - Laengere Wege (Hangar, Koop, Dialoge, Touch) als Playwright-Test nach dem Muster von `tests/menu.spec.js` und `tests/touch.spec.js`, Bild dort mit `page.screenshot({ path: 'proof/<datei>.png' })`.
