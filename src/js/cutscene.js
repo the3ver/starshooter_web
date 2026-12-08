@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readItem } from './storage.js';
 import { state, dom, config, arrays, shipModels } from './state.js';
 import * as Utils from './utils.js';
 import * as Audio from './audio.js';
@@ -107,7 +108,7 @@ export function startCutscene(callback) {
   Utils.applyPlayfieldWidth(state.gameMode);
 
   try {
-    if (typeof window !== 'undefined' && localStorage.getItem('starshooter_skip_cutscene') === 'true') {
+    if (typeof window !== 'undefined' && readItem(STORAGE_KEYS.skipCutscene) === 'true') {
       endCutsceneAndStartGame(true);
       return;
     }

@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readItem, writeItem } from './storage.js';
 /**
  * Retro Procedural Sound Synthesizer via Web Audio API
  */
@@ -67,7 +68,7 @@ export function isSoundMuted() {
 export function setMuted(muted) {
   isMuted = !!muted;
   try {
-    localStorage.setItem('starshooter_muted', isMuted ? 'true' : 'false');
+    writeItem(STORAGE_KEYS.muted, isMuted ? 'true' : 'false');
   } catch (e) {}
 
   if (audioCtx && masterGain) {
@@ -92,7 +93,7 @@ export function updateSoundButtonUI() {
 
 export function initSoundState() {
   try {
-    const saved = localStorage.getItem('starshooter_muted');
+    const saved = readItem(STORAGE_KEYS.muted);
     if (saved !== null) {
       isMuted = saved === 'true';
     }

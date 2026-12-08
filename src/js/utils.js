@@ -1,3 +1,4 @@
+import { STORAGE_KEYS, readItem, writeItem, removeItem, loadHighscores, storeHighscores } from './storage.js';
 import { state, dom, config, arrays, shipModels, isCoopMode } from './state.js';
 import * as Entities from './entities.js';
 import * as Audio from './audio.js';
@@ -670,13 +671,13 @@ function hitAmPlayer(collisionObject, exploded, targetPlayer) {
   }
 }
 // Touch controls setting from the controls dialog (issue #31): 'auto' (device detection), 'on' or 'off'
-const TOUCH_SETTING_KEY = 'starshooter_touch_controls';
+const TOUCH_SETTING_KEY = STORAGE_KEYS.touchControls;
 const TOUCH_SETTING_LABEL = { auto: 'AUTO', on: 'AN', off: 'AUS' };
 
 export function touchSetting() {
   let value = null;
   try {
-    value = localStorage.getItem(TOUCH_SETTING_KEY);
+    value = readItem(TOUCH_SETTING_KEY);
   } catch (e) {}
   return value === 'on' || value === 'off' ? value : 'auto';
 }
@@ -690,8 +691,8 @@ export function updateTouchSettingLabel() {
 export function cycleTouchSetting() {
   const next = { auto: 'on', on: 'off', off: 'auto' }[touchSetting()];
   try {
-    if (next === 'auto') localStorage.removeItem(TOUCH_SETTING_KEY);
-    else localStorage.setItem(TOUCH_SETTING_KEY, next);
+    if (next === 'auto') removeItem(TOUCH_SETTING_KEY);
+    else writeItem(TOUCH_SETTING_KEY, next);
   } catch (e) {}
   updateTouchSettingLabel();
   updateMobileControlsVisibility();
@@ -944,16 +945,7 @@ export function updateSingleBest() {
 }
 
 export function getHighscores(mode = state.gameMode || 'single') {
-  const normMode = normalizeHighscoreMode(mode);
-  let key = 'spaceShooterHighscores';
-  if (normMode === 'coop_bot') key = 'spaceShooterHighscores_bot';
-  else if (normMode === 'online') key = 'spaceShooterHighscores_online';
-
-  let hs = localStorage.getItem(key);
-  if (!hs && normMode === 'coop_bot') {
-    hs = localStorage.getItem('spaceShooterHighscores_coop');
-  }
-  return hs ? JSON.parse(hs) : [];
+  return loadHighscores(normalizeHighscoreMode(mode));
 }
 
 export function saveHighscore(
@@ -991,14 +983,7 @@ export function saveHighscore(
   hs.push(entry);
   hs.sort((a, b) => b.score - a.score);
 
-  let key = 'spaceShooterHighscores';
-  if (normMode === 'coop_bot') key = 'spaceShooterHighscores_bot';
-  else if (normMode === 'online') key = 'spaceShooterHighscores_online';
-
-  localStorage.setItem(key, JSON.stringify(hs.slice(0, 10)));
-  if (isMulti) {
-    localStorage.setItem('spaceShooterHighscores_coop', JSON.stringify(hs.slice(0, 10)));
-  }
+  storeHighscores(normMode, hs);
 
   // Parallel asynchronous submission to the global Cloudflare API (unless a cheat was active)
   // In online mode only the host submits the score to the global leaderboard
